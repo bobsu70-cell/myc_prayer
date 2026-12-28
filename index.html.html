@@ -1,0 +1,2370 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>목양교회 오늘의 기도 </title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: 한국어 명조(Gowun Batang), 본문 고딕(Noto Sans KR), 영문 세리프(Cormorant Garamond) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans KR"', 'sans-serif'],
+                        serif: ['"Gowun Batang"', 'serif'],
+                        display: ['"Cormorant Garamond"', '"Gowun Batang"', 'serif'],
+                    },
+                    colors: {
+                        paper: '#F7F5EE',
+                        honey: '#E5CF97',
+                        olive: {
+                            light: '#E9ECE2',
+                            border: '#C4CEBA',
+                            text: '#586650',
+                            deep: '#495642',
+                        },
+                        card: {
+                            praise: '#F3EAE0',
+                            church: '#E8ECE1',
+                            sick: '#DFE7EC',
+                            family: '#F2E5D6',
+                        },
+                        terracotta: '#C87562',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* 전체 배경 및 스크롤바 정돈 */
+        body {
+            background-color: #EFECE3;
+            font-family: 'Noto Sans KR', sans-serif;
+            color: #2A2825;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        /* 기도 카드 한지 질감 및 부드러운 그림자 */
+        .prayer-card-paper {
+            background-color: #F7F5EE;
+            background-image: 
+                radial-gradient(circle at 20% 10%, rgba(255, 252, 245, 0.9) 0%, transparent 55%),
+                radial-gradient(circle at 80% 90%, rgba(235, 230, 215, 0.55) 0%, transparent 60%),
+                url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+            box-shadow: 0 22px 50px -18px rgba(72, 62, 46, 0.22), 0 4px 14px rgba(72, 62, 46, 0.08);
+        }
+
+        /* 성경 구절 액자 프레임 (이미지의 모서리 장식 느낌 재현) */
+        .verse-frame {
+            position: relative;
+            background-color: rgba(233, 236, 226, 0.65);
+            border: 1.5px solid #C2CCB9;
+            border-radius: 6px;
+        }
+        .verse-frame::before {
+            content: '';
+            position: absolute;
+            inset: 5px;
+            border: 1px solid rgba(194, 204, 185, 0.7);
+            pointer-events: none;
+            border-radius: 3px;
+        }
+        .verse-corner {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            background-color: #F7F5EE;
+            border: 1.5px solid #C2CCB9;
+            border-radius: 9999px;
+            pointer-events: none;
+        }
+        .verse-corner.tl { top: -7px; left: -7px; }
+        .verse-corner.tr { top: -7px; right: -7px; }
+        .verse-corner.bl { bottom: -7px; left: -7px; }
+        .verse-corner.br { bottom: -7px; right: -7px; }
+
+        /* 부드러운 커스텀 스크롤바 */
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background-color: rgba(120, 114, 98, 0.28);
+            border-radius: 999px;
+        }
+
+        /* 로딩 스피너 애니메이션 */
+        @keyframes pulse-soft {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(0.98); }
+        }
+        .animate-pulse-soft {
+            animation: pulse-soft 1.8s ease-in-out infinite;
+        }
+
+        /* 토스트 알림 */
+        #toast {
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+        }
+
+        /* 아코디언 및 탭 전환 */
+        .input-focus {
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .input-focus:focus {
+            outline: none;
+            border-color: #8E9C82;
+            box-shadow: 0 0 0 3px rgba(142, 156, 130, 0.18);
+        }
+
+        /* 주별 표어 바탕색 전환 애니메이션 */
+        .motto-theme-transition {
+            transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease;
+        }
+
+        /* 인쇄 전용 스타일: 기도 카드만 중앙에 선명하게 인쇄 */
+        @media print {
+            body {
+                background: white !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #preview-panel {
+                display: flex !important;
+                position: static !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                justify-content: center !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            #prayer-card-preview {
+                box-shadow: none !important;
+                border: 1px solid #e5e0d5 !important;
+                max-width: 560px !important;
+                width: 100% !important;
+                margin: 0 auto !important;
+                page-break-inside: avoid;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            #pv-footer-motto,
+            #pv-footer-announcement {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- 상단 앱 헤더 -->
+    <header class="no-print sticky top-0 z-30 bg-[#FAF8F2]/95 backdrop-blur-md border-b border-[#E3DDD0]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <!-- 로고 & 제목 -->
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-[#E9ECE2] border border-[#CFD7C6] flex items-center justify-center shrink-0">
+                    <!-- 미니 십자가 아이콘 -->
+                    <svg class="w-5 h-5 text-[#6D7D63]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <path d="M12 3v18M7 9h10"/>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="font-bold text-base sm:text-lg text-[#2C2A24] truncate leading-tight">목양교회 오늘의 기도</h1>
+                    <p class="text-[11px] sm:text-xs text-[#757063] truncate">매일 기도문 & 성경구절 자동 작성 스튜디오</p>
+                </div>
+            </div>
+
+            <!-- 우측 유틸 버튼 -->
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="btn-open-history" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-[#525E4A] bg-[#EEF1E8] hover:bg-[#E2E7DA] border border-[#D4DCCB] transition flex items-center gap-1.5 active:scale-95">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                        <path d="M3 3v5h5"/>
+                        <path d="M12 7v5l3 2"/>
+                    </svg>
+                    <span class="hidden sm:inline">기도 기록함</span>
+                    <span id="history-count-badge" class="bg-[#586650] text-white text-[10px] px-1.5 py-0.5 rounded-full leading-none">0</span>
+                </button>
+                <button id="btn-save-today" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-white bg-[#586650] hover:bg-[#495642] transition flex items-center gap-1.5 shadow-sm active:scale-95">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                        <polyline points="17 21 17 13 7 13 7 21"/>
+                        <polyline points="7 3 7 8 15 8"/>
+                    </svg>
+                    <span>저장</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 모바일 전용 전환 탭 -->
+        <div class="lg:hidden border-t border-[#EAE5DA] bg-[#F5F2EA] px-4 py-2">
+            <div class="grid grid-cols-2 gap-1.5 bg-[#E6E1D5] p-1 rounded-xl">
+                <button id="tab-edit" class="py-2 rounded-lg text-sm font-semibold transition bg-white text-[#2F372A] shadow-sm">
+                    기도 작성·편집
+                </button>
+                <button id="tab-preview" class="py-2 rounded-lg text-sm font-medium transition text-[#6C665A]">
+                    카드 미리보기·공유
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 메인 컨텐츠: 데스크톱 2단 스튜디오 / 모바일 탭 전환 -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 lg:py-7 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+        <!-- ================= 좌측: 작성 및 AI 생성 컨트롤 패널 ================= -->
+        <section id="editor-panel" class="no-print lg:col-span-6 space-y-5">
+
+            <!-- 1. AI 자동 기도 생성 카드 -->
+            <div class="bg-[#FFFEFB] border border-[#E2DCD0] rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-[#586650] bg-[#EBF0E5] px-2.5 py-1 rounded-full mb-1.5">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.6 8.6L21.5 9.2L16.2 13.7L17.9 20.5L12 16.8L6.1 20.5L7.8 13.7L2.5 9.2L9.4 8.6L12 2Z"/></svg>
+                            AI 오늘의 기도 자동 작성
+                        </span>
+                        <h2 class="text-base sm:text-lg font-bold text-[#2B2923]">날짜와 기도 주제를 선택하세요</h2>
+                        <p class="text-xs text-[#736D60] mt-0.5">내용을 적으면 반영하여 다듬고, 비워두면 알아서 새 기도를 작성합니다.</p>
+                    </div>
+                </div>
+
+                <!-- 날짜 선택 + 요일 자동 표시 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="input-date" class="block text-xs font-semibold text-[#5C574B] mb-1">기도 날짜</label>
+                        <input id="input-date" type="date" class="w-full px-3 py-2.5 rounded-xl border border-[#D8D1C4] bg-[#FCFAF5] text-sm font-medium input-focus">
+                    </div>
+                    <div>
+                        <label for="input-theme" class="block text-xs font-semibold text-[#5C574B] mb-1">오늘의 기도 분위기 (선택)</label>
+                        <input id="input-theme" type="text" placeholder="예: 새벽 은혜, 치유와 소망" class="w-full px-3 py-2.5 rounded-xl border border-[#D8D1C4] bg-[#FCFAF5] text-sm input-focus">
+                    </div>
+                </div>
+
+                <!-- 주제 빠른 선택 칩 -->
+                <div class="flex flex-wrap gap-1.5">
+                    <button type="button" class="theme-chip px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#F3F0E7] hover:bg-[#E7ECE0] text-[#555249] hover:text-[#3E4B37] border border-[#E2DDD1] transition" data-theme="감사하고 기쁨이 넘치는 하루">감사·찬양</button>
+                    <button type="button" class="theme-chip px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#F3F0E7] hover:bg-[#E7ECE0] text-[#555249] hover:text-[#3E4B37] border border-[#E2DDD1] transition" data-theme="환우 치유와 회복의 은혜">치유·회복</button>
+                    <button type="button" class="theme-chip px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#F3F0E7] hover:bg-[#E7ECE0] text-[#555249] hover:text-[#3E4B37] border border-[#E2DDD1] transition" data-theme="교회의 영적 부흥과 하나 됨">교회 부흥</button>
+                    <button type="button" class="theme-chip px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#F3F0E7] hover:bg-[#E7ECE0] text-[#555249] hover:text-[#3E4B37] border border-[#E2DDD1] transition" data-theme="가정의 평안과 다음 세대 신앙">가정·자녀</button>
+                    <button type="button" class="theme-chip px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#F3F0E7] hover:bg-[#E7ECE0] text-[#555249] hover:text-[#3E4B37] border border-[#E2DDD1] transition" data-theme="한 해 마무리와 새해 소망">마무리·새해</button>
+                    <button type="button" class="theme-chip px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#F3F0E7] hover:bg-[#E7ECE0] text-[#555249] hover:text-[#3E4B37] border border-[#E2DDD1] transition" data-theme="고난 속 인내와 하나님의 인도하심">인내·소망</button>
+                </div>
+
+                <!-- 자유 메모(변경·추가 지시사항) -->
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label for="input-quick-note" class="text-xs font-semibold text-[#5C574B]">오늘 추가·변경할 기도 요청 메모 (선택)</label>
+                        <button type="button" id="btn-clear-note" class="text-[11px] text-[#8B8374] hover:text-[#C87562] transition">비우기</button>
+                    </div>
+                    <textarea id="input-quick-note" rows="2" placeholder="예: 김철수 집사 내일 퇴원 감사 추가, 홍석봉 집사 항목 유지, 비워두면 아래 명단과 함께 자동으로 작성합니다." class="w-full px-3 py-2.5 rounded-xl border border-[#D8D1C4] bg-[#FCFAF5] text-sm leading-relaxed input-focus resize-none"></textarea>
+                </div>
+
+                <!-- 생성 옵션 토글 -->
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#595347]">
+                    <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                        <input id="chk-include-lists" type="checkbox" checked class="w-4 h-4 rounded accent-[#586650]">
+                        <span>아래 저장된 환우·가정 명단 반영하기</span>
+                    </label>
+                    <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                        <input id="chk-fresh-church" type="checkbox" class="w-4 h-4 rounded accent-[#586650]">
+                        <span>교회 기도도 매일 새롭게 작성</span>
+                    </label>
+                </div>
+
+                <!-- 주요 생성 버튼 영역 -->
+                <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+                    <button id="btn-generate-all" type="button" class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-[#586650] to-[#6B7B61] hover:from-[#4B5843] hover:to-[#5C6B53] text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2 active:scale-[0.99] disabled:opacity-60">
+                        <svg id="icon-gen-sparkle" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.4 8.2L21 9L16 13.4L17.4 20L12 16.5L6.6 20L8 13.4L3 9L9.6 8.2L12 2Z"/></svg>
+                        <svg id="icon-gen-spin" class="hidden w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2.5" opacity="0.3"/><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+                        <span id="label-gen-btn">AI로 오늘의 기도 + 성경구절 자동 작성</span>
+                    </button>
+                    <button id="btn-generate-verse" type="button" class="py-3 px-4 rounded-xl bg-[#EEF1E8] hover:bg-[#E1E7D9] text-[#475340] border border-[#CFD8C6] font-semibold text-sm transition flex items-center justify-center gap-1.5 active:scale-[0.99] shrink-0">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                        <span>성경구절 변경</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. 하단 표어 / 특별 광고 자동 전환 설정 -->
+            <div class="bg-[#FFFEFB] border border-[#E2DCD0] rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#C87562]" id="announcement-status-dot"></span>
+                        <h3 class="font-bold text-sm sm:text-base text-[#2B2923]">맨 아래줄 표어 · 특별 광고 설정</h3>
+                    </div>
+                    <span id="footer-mode-badge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#EEF1E8] text-[#4F5C47]">
+                        현재: 기본 표어 표시
+                    </span>
+                </div>
+
+                <p class="text-xs text-[#736D60] leading-relaxed">
+                    특별 광고를 입력하면 <strong class="text-[#3C382F]">“예수의 흔적을 가지라 (갈6:17)” 표어는 자동으로 빠지고 광고만</strong> 들어갑니다. 비우면 맨 아래에 목양교회 표어가 표시됩니다.
+                </p>
+
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <label for="input-announcement" class="text-xs font-semibold text-[#5C574B]">특별 광고 내용 (선택)</label>
+                        <div class="flex items-center gap-2">
+                            <button type="button" id="btn-sample-announcement" class="text-[11px] font-medium text-[#B8614E] hover:underline">예시 광고 넣기</button>
+                            <span class="text-[#D4CEC2]">|</span>
+                            <button type="button" id="btn-clear-announcement" class="text-[11px] font-medium text-[#6B6559] hover:text-[#2B2923] hover:underline">표어로 복귀</button>
+                        </div>
+                    </div>
+                    <input id="input-announcement" type="text" placeholder="예: 이번주 금요 기도회는 송구영신예배(목)로 대체합니다." class="w-full px-3.5 py-2.5 rounded-xl border border-[#DFC7BF] bg-[#FDF8F6] text-sm input-focus placeholder:text-[#B5A09A]">
+                </div>
+
+                <!-- 기본 표어 안내 박스 (광고 없을 때 표시) -->
+                <div id="motto-preview-info" class="motto-theme-transition rounded-xl bg-[#F3F5EE] border border-[#DCE2D4] px-3.5 py-3 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div id="motto-info-text" class="text-xs text-[#4C5845] flex items-center gap-1.5 min-w-0">
+                            <span id="motto-swatch-dot" class="motto-theme-transition w-2.5 h-2.5 rounded-full bg-[#5D6B55] shrink-0"></span>
+                            <span class="font-bold shrink-0">목양교회</span>
+                            <span id="motto-info-divider" class="text-[#A5AF9B]">|</span>
+                            <span class="font-serif truncate">“예수의 흔적을 가지라 (갈6:17)”</span>
+                        </div>
+                        <span id="motto-week-label" class="motto-theme-transition text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#E5EAE0] text-[#4F5C47] shrink-0">자동 표기</span>
+                    </div>
+
+                    <!-- 주별 조화 팔레트(8색 순환) 안내 및 미리보기 -->
+                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-black/5">
+                        <div id="motto-palette-strip" class="flex items-center gap-1.5 flex-wrap" aria-label="주별 표어 색상 팔레트"></div>
+                        <button type="button" id="btn-motto-auto" class="text-[10px] font-semibold text-[#666055] hover:text-[#2B2923] underline underline-offset-2 shrink-0 transition">
+                            주차 자동
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. 4대 기도 섹션 편집 & 성도 명단 관리 -->
+            <div class="space-y-4">
+                <!-- (1) 감사와 찬양 -->
+                <div class="bg-[#FFFEFB] border border-[#E2DCD0] rounded-2xl p-4 sm:p-5 shadow-sm space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-[#E6CBB0]"></span>
+                            <label for="input-praise" class="font-bold text-sm text-[#2B2923]">감사와 찬양</label>
+                        </div>
+                        <button type="button" data-clear-field="praise" class="text-[11px] text-[#8B8374] hover:text-[#C87562] transition">비우고 자동작성 준비</button>
+                    </div>
+                    <textarea id="input-praise" rows="3" placeholder="비워두고 AI 작성을 누르면 오늘 말씀에 어울리는 감사 기도를 알아서 작성합니다." class="w-full px-3 py-2.5 rounded-xl border border-[#DFD7C8] bg-[#FCF9F4] text-sm leading-relaxed input-focus"></textarea>
+                </div>
+
+                <!-- (2) 목양교회 기도 -->
+                <div class="bg-[#FFFEFB] border border-[#E2DCD0] rounded-2xl p-4 sm:p-5 shadow-sm space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-[#BFCFBA]"></span>
+                            <label for="input-church" class="font-bold text-sm text-[#2B2923]">목양교회 기도</label>
+                        </div>
+                        <button type="button" data-clear-field="church" class="text-[11px] text-[#8B8374] hover:text-[#C87562] transition">비우고 자동작성 준비</button>
+                    </div>
+                    <textarea id="input-church" rows="3" placeholder="교회 핵심 기도제목(건물 매각, 부흥, 예배 등)을 적으세요. 비우면 자동 작성됩니다." class="w-full px-3 py-2.5 rounded-xl border border-[#D8E0D1] bg-[#F8FAF5] text-sm leading-relaxed input-focus"></textarea>
+                </div>
+
+                <!-- (3) 환우 중보기도 (명단 관리 + 기도문) -->
+                <div class="bg-[#FFFEFB] border border-[#E2DCD0] rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-[#AEC2CF]"></span>
+                            <h3 class="font-bold text-sm text-[#2B2923]">환우 중보기도</h3>
+                            <span id="sick-count-label" class="text-[11px] text-[#5B7282] bg-[#E5EEF3] px-2 py-0.5 rounded-full font-medium">0명</span>
+                        </div>
+                        <button type="button" id="btn-sync-sick-text" class="text-[11px] font-semibold text-[#4E697A] hover:underline">명단으로 기도문 문장 조합</button>
+                    </div>
+
+                    <!-- 환우 성도 추가 폼 -->
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input id="sick-new-name" type="text" placeholder="성도명 (예: 홍석봉 집사)" class="sm:w-2/5 px-3 py-2 rounded-xl border border-[#D3DEE5] bg-[#F7FAFC] text-sm input-focus">
+                        <input id="sick-new-detail" type="text" placeholder="기도제목 (예: 수술 후 쾌차)" class="flex-1 px-3 py-2 rounded-xl border border-[#D3DEE5] bg-[#F7FAFC] text-sm input-focus">
+                        <button type="button" id="btn-add-sick" class="px-3.5 py-2 rounded-xl bg-[#668295] hover:bg-[#556E80] text-white text-sm font-semibold transition shrink-0">+ 추가</button>
+                    </div>
+
+                    <!-- 저장된 환우 명단 (체크/수정/삭제) -->
+                    <div id="sick-list-container" class="space-y-1.5 max-h-48 overflow-y-auto custom-scroll pr-1"></div>
+
+                    <!-- 카드에 실제로 출력될 최종 환우 기도문 -->
+                    <div class="pt-1">
+                        <div class="flex items-center justify-between mb-1">
+                            <label for="input-sick" class="text-[11px] font-semibold text-[#66717A]">카드 출력 기도문 (직접 수정 가능)</label>
+                            <button type="button" data-clear-field="sick" class="text-[11px] text-[#8B8374] hover:text-[#C87562] transition">비우고 자동작성 준비</button>
+                        </div>
+                        <textarea id="input-sick" rows="3" placeholder="비워두면 체크된 명단 또는 일반 환우 위로 기도로 자동 작성됩니다." class="w-full px-3 py-2.5 rounded-xl border border-[#D3DEE5] bg-[#F7FAFC] text-sm leading-relaxed input-focus"></textarea>
+                    </div>
+                </div>
+
+                <!-- (4) 성도 가정 중보기도 (명단 관리 + 기도문) -->
+                <div class="bg-[#FFFEFB] border border-[#E2DCD0] rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-[#DFBE9C]"></span>
+                            <h3 class="font-bold text-sm text-[#2B2923]">성도 가정 중보기도</h3>
+                            <span id="family-count-label" class="text-[11px] text-[#836449] bg-[#F5EADF] px-2 py-0.5 rounded-full font-medium">0가정</span>
+                        </div>
+                        <button type="button" id="btn-sync-family-text" class="text-[11px] font-semibold text-[#8A613E] hover:underline">명단으로 기도문 문장 조합</button>
+                    </div>
+
+                    <!-- 가정 추가 폼 -->
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input id="family-new-name" type="text" placeholder="가정/성도 (예: 김학남 집사 가정)" class="sm:w-2/5 px-3 py-2 rounded-xl border border-[#E4D5C6] bg-[#FCF8F3] text-sm input-focus">
+                        <input id="family-new-detail" type="text" placeholder="기도제목 (예: 자녀 신앙 회복)" class="flex-1 px-3 py-2 rounded-xl border border-[#E4D5C6] bg-[#FCF8F3] text-sm input-focus">
+                        <button type="button" id="btn-add-family" class="px-3.5 py-2 rounded-xl bg-[#A47D5B] hover:bg-[#8E6A4C] text-white text-sm font-semibold transition shrink-0">+ 추가</button>
+                    </div>
+
+                    <!-- 저장된 가정 명단 -->
+                    <div id="family-list-container" class="space-y-1.5 max-h-48 overflow-y-auto custom-scroll pr-1"></div>
+
+                    <!-- 카드에 실제로 출력될 최종 가정 기도문 -->
+                    <div class="pt-1">
+                        <div class="flex items-center justify-between mb-1">
+                            <label for="input-family" class="text-[11px] font-semibold text-[#7A6B5C]">카드 출력 기도문 (직접 수정 가능)</label>
+                            <button type="button" data-clear-field="family" class="text-[11px] text-[#8B8374] hover:text-[#C87562] transition">비우고 자동작성 준비</button>
+                        </div>
+                        <textarea id="input-family" rows="3" placeholder="비워두면 체크된 가정 명단 또는 성도 가정 평안 기도로 자동 작성됩니다." class="w-full px-3 py-2.5 rounded-xl border border-[#E4D5C6] bg-[#FCF8F3] text-sm leading-relaxed input-focus"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. 기타 세부 옵션 -->
+            <div class="bg-[#FFFEFB] border border-[#E2DCD0] rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3 text-xs">
+                <label class="inline-flex items-center gap-2 cursor-pointer select-none text-[#534E42]">
+                    <input id="chk-show-english" type="checkbox" checked class="w-4 h-4 rounded accent-[#586650]">
+                    <span>하단 영문 축복문구 표시 (<span class="italic font-display text-sm">Kept by Grace...</span>)</span>
+                </label>
+                <button type="button" id="btn-reset-default" class="text-[#8C8476] hover:text-[#C87562] underline underline-offset-2 transition">
+                    기본 예시 내용으로 복원
+                </button>
+            </div>
+        </section>
+
+        <!-- ================= 우측: 실시간 기도 카드 미리보기 및 공유 ================= -->
+        <section id="preview-panel" class="hidden lg:flex lg:col-span-6 flex-col items-center lg:sticky lg:top-24 space-y-4">
+
+            <!-- 공유/내보내기 액션 바 -->
+            <div class="no-print w-full max-w-[460px] flex flex-wrap items-center justify-between gap-2 bg-[#FFFEFB] border border-[#E2DCD0] rounded-2xl p-2.5 shadow-sm">
+                <button id="btn-download-png" type="button" class="flex-1 min-w-[130px] py-2.5 px-3 rounded-xl bg-[#586650] hover:bg-[#495642] text-white text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 shadow-sm active:scale-95">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    <span>이미지 저장 (PNG)</span>
+                </button>
+                <button id="btn-copy-text" type="button" class="flex-1 min-w-[130px] py-2.5 px-3 rounded-xl bg-[#F4E3A3] hover:bg-[#ECDA91] text-[#3F3416] text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 active:scale-95">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    <span>카톡 텍스트 복사</span>
+                </button>
+                <button id="btn-print-card" type="button" title="카드 인쇄하기" class="p-2.5 rounded-xl bg-[#F2EFE7] hover:bg-[#E7E3D7] text-[#4E493F] border border-[#DDD7C9] transition active:scale-95">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                </button>
+            </div>
+
+            <!-- 실제 기도 카드 (업로드된 이미지 디자인 정밀 재현) -->
+            <article id="prayer-card-preview" class="prayer-card-paper w-full max-w-[460px] rounded-[28px] px-6 sm:px-7 pt-7 pb-6 border border-[#E5DFD0] text-[#1D1C19] flex flex-col">
+
+                <!-- 상단 날짜 배지 -->
+                <div class="flex justify-center mb-3">
+                    <div id="pv-date-badge" class="px-5 py-1.5 rounded-full bg-[#E6D096] text-[#1E1A13] font-bold text-sm sm:text-[15px] tracking-wide shadow-[0_1px_2px_rgba(0,0,0,0.06)]">
+                        2026.12.28 월요일
+                    </div>
+                </div>
+
+                <!-- 십자가 + 올리브 가지 장식 SVG -->
+                <div class="flex justify-center mb-1.5">
+                    <svg class="w-48 h-11" viewBox="0 0 220 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- 좌측 올리브 가지 -->
+                        <path d="M92 31C72 31 53 26 30 16" stroke="#8C977B" stroke-width="1.5" stroke-linecap="round"/>
+                        <path d="M78 29C74 21 66 19 63 23C68 27 74 29 78 29Z" fill="#B5C0A5" stroke="#7E8A6E" stroke-width="1"/>
+                        <path d="M62 25C58 17 50 15 47 19C52 23 58 25 62 25Z" fill="#A9B598" stroke="#7E8A6E" stroke-width="1"/>
+                        <path d="M47 21C44 13 36 11 33 15C38 19 43 21 47 21Z" fill="#B5C0A5" stroke="#7E8A6E" stroke-width="1"/>
+                        <path d="M75 30C68 37 59 37 56 32C62 30 70 29 75 30Z" fill="#A9B598" stroke="#7E8A6E" stroke-width="1"/>
+                        <path d="M58 26C51 33 42 33 39 28C45 26 53 25 58 26Z" fill="#B5C0A5" stroke="#7E8A6E" stroke-width="1"/>
+                        <circle cx="82" cy="24" r="2.2" fill="#CBB084"/>
+                        <circle cx="67" cy="31" r="2" fill="#CBB084"/>
+                        <!-- 중앙 골드 십자가 -->
+                        <path d="M107 5H113V15H122V21H113V42H107V21H98V15H107V5Z" fill="#F9F6EE" stroke="#B69463" stroke-width="1.8" stroke-linejoin="round"/>
+                        <!-- 우측 올리브 가지 (대칭) -->
+                        <path d="M128 31C148 31 167 26 190 16" stroke="#8C977B" stroke-width="1.5" stroke-linecap="round"/>
+                        <path d="M142 29C146 21 154 19 157 23C152 27 146 29 142 29Z" fill="#B5C0A5" stroke="#7E8A6E" stroke-width="1"/>
+                        <path d="M158 25C162 17 170 15 173 19C168 23 162 25 158 25Z" fill="#A9B598" stroke="#7E8A6E" stroke-width="1"/>
+                        <path d="M173 21C176 13 184 11 187 15C182 19 177 21 173 21Z" fill="#B5C0A5" stroke="#7E8A6E" stroke-width="1"/>
+                        <path d="M145 30C152 37 161 37 164 32C158 30 150 29 145 30Z" fill="#A9B598" stroke="#7E8A6E" stroke-width="1"/>
+                        <path d="M162 26C169 33 178 33 181 28C175 26 167 25 162 26Z" fill="#B5C0A5" stroke="#7E8A6E" stroke-width="1"/>
+                        <circle cx="138" cy="24" r="2.2" fill="#CBB084"/>
+                        <circle cx="153" cy="31" r="2" fill="#CBB084"/>
+                    </svg>
+                </div>
+
+                <!-- 메인 타이틀 -->
+                <h2 class="text-center font-bold text-[26px] sm:text-[30px] tracking-tight text-[#141311] mb-4 leading-tight">
+                    <span class="font-display font-semibold text-[28px] sm:text-[32px]">The Prayer for</span> <span class="font-sans">목양교회</span>
+                </h2>
+
+                <!-- 성경 구절 액자 박스 -->
+                <div class="verse-frame px-6 py-5 mb-5 text-center">
+                    <span class="verse-corner tl"></span>
+                    <span class="verse-corner tr"></span>
+                    <span class="verse-corner bl"></span>
+                    <span class="verse-corner br"></span>
+                    <p id="pv-verse-text" class="font-serif font-bold text-[19px] sm:text-[21px] text-[#1D1B17] leading-snug break-keep relative z-10">
+                        “쉬지 말고 기도하라”
+                    </p>
+                    <p id="pv-verse-ref" class="text-xs sm:text-[13.5px] font-medium text-[#3C3A34] mt-1.5 relative z-10">
+                        — 데살로니가전서 5:17
+                    </p>
+                    <!-- 우하단 미니 황금 잎사귀 -->
+                    <svg class="w-11 h-9 absolute bottom-1.5 right-2.5 opacity-80 pointer-events-none" viewBox="0 0 48 40" fill="none">
+                        <path d="M8 36C18 28 28 18 40 6" stroke="#C69D63" stroke-width="1.3" stroke-linecap="round"/>
+                        <path d="M18 28C15 21 19 16 23 19C23 23 20 27 18 28Z" fill="#DFBE8E" stroke="#C29659" stroke-width="0.9"/>
+                        <path d="M26 20C23 13 27 8 31 11C31 15 28 19 26 20Z" fill="#DFBE8E" stroke="#C29659" stroke-width="0.9"/>
+                        <path d="M22 25C29 24 33 27 30 30C26 30 23 27 22 25Z" fill="#DFBE8E" stroke="#C29659" stroke-width="0.9"/>
+                    </svg>
+                </div>
+
+                <!-- 4가지 기도 카드 영역 -->
+                <div class="space-y-3.5">
+
+                    <!-- 카드 1: 감사와 찬양 -->
+                    <div class="rounded-2xl bg-[#F3EAE0] px-4 py-3.5 flex items-center justify-between gap-3">
+                        <div class="flex-1 min-w-0">
+                            <h3 class="font-bold text-[15px] text-[#1A1917] mb-1">감사와 찬양</h3>
+                            <p id="pv-praise" class="text-[12.5px] sm:text-[13px] leading-[1.6] text-[#282623] whitespace-pre-line break-keep"></p>
+                        </div>
+                        <!-- 기도하는 손 + 빛나는 창문 SVG -->
+                        <svg class="w-16 h-16 sm:w-[72px] sm:h-[72px] shrink-0" viewBox="0 0 80 80" fill="none">
+                            <!-- 후광 -->
+                            <circle cx="40" cy="34" r="24" fill="#EBD8BE" opacity="0.55"/>
+                            <!-- 창문 아치 -->
+                            <path d="M27 50V30C27 21 33 15 40 15C47 15 53 21 53 30V50H27Z" fill="#FAF2E3" stroke="#B68F5E" stroke-width="1.8"/>
+                            <path d="M31 48V30C31 23.5 35 19 40 19C45 19 49 23.5 49 30V48" stroke="#C8A575" stroke-width="1.1"/>
+                            <line x1="40" y1="19" x2="40" y2="48" stroke="#C8A575" stroke-width="1.3"/>
+                            <line x1="31" y1="33" x2="49" y2="33" stroke="#C8A575" stroke-width="1.3"/>
+                            <!-- 감싸는 두 손 -->
+                            <path d="M20 43C18 52 24 61 36 64C35 58 31 53 27 49C25 47 22 41 20 43Z" fill="#F2DEC4" stroke="#9B754B" stroke-width="1.6" stroke-linejoin="round"/>
+                            <path d="M60 43C62 52 56 61 44 64C45 58 49 53 53 49C55 47 58 41 60 43Z" fill="#F2DEC4" stroke="#9B754B" stroke-width="1.6" stroke-linejoin="round"/>
+                            <path d="M29 63H51" stroke="#9B754B" stroke-width="1.4" stroke-linecap="round"/>
+                            <!-- 빛살 -->
+                            <path d="M40 8V11M23 15L25 18M57 15L55 18M17 28H20M60 28H63" stroke="#D1AA73" stroke-width="1.4" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+
+                    <!-- 카드 2: 목양교회 기도 -->
+                    <div class="rounded-2xl bg-[#E8ECE1] px-4 py-3.5 flex items-center justify-between gap-3">
+                        <div class="flex-1 min-w-0">
+                            <h3 class="font-bold text-[15px] text-[#1A1917] mb-1">목양교회 기도</h3>
+                            <p id="pv-church" class="text-[12.5px] sm:text-[13px] leading-[1.6] text-[#282623] whitespace-pre-line break-keep"></p>
+                        </div>
+                        <!-- 교회당 SVG -->
+                        <svg class="w-16 h-16 sm:w-[72px] sm:h-[72px] shrink-0" viewBox="0 0 80 80" fill="none">
+                            <!-- 잔디 -->
+                            <path d="M12 63H68" stroke="#94A184" stroke-width="1.8" stroke-linecap="round"/>
+                            <!-- 옆 나무 -->
+                            <circle cx="19" cy="52" r="6" fill="#C4CEB4" stroke="#768468" stroke-width="1.3"/>
+                            <line x1="19" y1="54" x2="19" y2="63" stroke="#768468" stroke-width="1.3"/>
+                            <circle cx="62" cy="50" r="7" fill="#B6C3A4" stroke="#768468" stroke-width="1.3"/>
+                            <line x1="62" y1="53" x2="62" y2="63" stroke="#768468" stroke-width="1.3"/>
+                            <!-- 날개 건물 -->
+                            <rect x="23" y="46" width="34" height="17" fill="#F2F0E8" stroke="#768468" stroke-width="1.5"/>
+                            <!-- 본당 종탑 -->
+                            <path d="M31 63V34L40 24L49 34V63H31Z" fill="#FAF8F2" stroke="#768468" stroke-width="1.7" stroke-linejoin="round"/>
+                            <path d="M27 36L40 22L53 36" stroke="#768468" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                            <!-- 십자가 -->
+                            <path d="M40 10V22M35 14H45" stroke="#8C7B63" stroke-width="1.7" stroke-linecap="round"/>
+                            <!-- 문 & 창문 -->
+                            <path d="M36 63V54C36 51.8 37.8 50 40 50C42.2 50 44 51.8 44 54V63" fill="#DDD2C2" stroke="#768468" stroke-width="1.4"/>
+                            <circle cx="40" cy="39" r="3" fill="#E3D7A3" stroke="#768468" stroke-width="1.2"/>
+                            <rect x="26" y="51" width="3.5" height="5" rx="1.5" fill="#C9D3BD"/>
+                            <rect x="50.5" y="51" width="3.5" height="5" rx="1.5" fill="#C9D3BD"/>
+                        </svg>
+                    </div>
+
+                    <!-- 카드 3: 환우 중보기도 -->
+                    <div class="rounded-2xl bg-[#DFE7EC] px-4 py-3.5 flex items-center justify-between gap-3">
+                        <div class="flex-1 min-w-0">
+                            <h3 class="font-bold text-[15px] text-[#1A1917] mb-1">환우 중보기도</h3>
+                            <p id="pv-sick" class="text-[12.5px] sm:text-[13px] leading-[1.6] text-[#282623] whitespace-pre-line break-keep"></p>
+                        </div>
+                        <!-- 손 위의 새싹 SVG -->
+                        <svg class="w-16 h-16 sm:w-[72px] sm:h-[72px] shrink-0" viewBox="0 0 80 80" fill="none">
+                            <!-- 줄기 -->
+                            <path d="M43 44C43 35 45 27 51 20" stroke="#6E8275" stroke-width="1.7" stroke-linecap="round"/>
+                            <!-- 잎사귀 -->
+                            <path d="M43 32C35 28 31 21 35 16C42 18 45 25 43 32Z" fill="#C1D1C2" stroke="#687D6D" stroke-width="1.4" stroke-linejoin="round"/>
+                            <path d="M46 27C52 19 60 17 63 22C60 28 52 30 46 27Z" fill="#B2C6B5" stroke="#687D6D" stroke-width="1.4" stroke-linejoin="round"/>
+                            <path d="M44 37C50 32 57 32 59 36C55 40 49 40 44 37Z" fill="#C1D1C2" stroke="#687D6D" stroke-width="1.3" stroke-linejoin="round"/>
+                            <!-- 떠받치는 손 -->
+                            <path d="M16 54C23 47 32 46 41 48C46 49 52 46 58 43C61 42 63 45 60 48C54 54 45 58 34 59C26 60 20 62 16 64V54Z" fill="#F2F5F7" stroke="#6E7F89" stroke-width="1.6" stroke-linejoin="round"/>
+                            <path d="M27 54C33 53 39 53 45 52" stroke="#8FA1AB" stroke-width="1.1" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+
+                    <!-- 카드 4: 성도 가정 중보기도 -->
+                    <div class="rounded-2xl bg-[#F2E5D6] px-4 py-3.5 flex items-center justify-between gap-3">
+                        <div class="flex-1 min-w-0">
+                            <h3 class="font-bold text-[15px] text-[#1A1917] mb-1">성도 가정 중보기도</h3>
+                            <p id="pv-family" class="text-[12.5px] sm:text-[13px] leading-[1.6] text-[#282623] whitespace-pre-line break-keep"></p>
+                        </div>
+                        <!-- 따뜻한 가정의 집 SVG -->
+                        <svg class="w-16 h-16 sm:w-[72px] sm:h-[72px] shrink-0" viewBox="0 0 80 80" fill="none">
+                            <!-- 집 본체 -->
+                            <path d="M19 62V36L40 19L61 36V62H19Z" fill="#FAF4EA" stroke="#9B7E5C" stroke-width="1.8" stroke-linejoin="round"/>
+                            <!-- 지붕 -->
+                            <path d="M13 38L40 15L67 38" stroke="#9B7E5C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M13 38L40 15L67 38L62 39L40 20L18 39L13 38Z" fill="#E6D2B8"/>
+                            <!-- 따뜻한 내부 배경 -->
+                            <rect x="27" y="39" width="26" height="22" rx="2" fill="#EBD8BE" opacity="0.65"/>
+                            <!-- 가족 실루엣 (부모 + 자녀) -->
+                            <circle cx="34" cy="44" r="4" fill="#B59573"/>
+                            <path d="M27.5 61C27.5 53 30 50 34 50C38 50 40.5 53 40.5 61" fill="#C49A76" stroke="#8C6D4D" stroke-width="1.2"/>
+                            <circle cx="46" cy="46" r="3.6" fill="#C8A985"/>
+                            <path d="M40.5 61C40.5 54 42.5 51.5 46 51.5C49.5 51.5 51.5 54 51.5 61" fill="#B0BD9F" stroke="#768468" stroke-width="1.2"/>
+                            <circle cx="40" cy="52" r="2.7" fill="#D5B896"/>
+                            <path d="M36 61C36 57.2 37.6 55.8 40 55.8C42.4 55.8 44 57.2 44 61" fill="#DFBE99" stroke="#9B7E5C" stroke-width="1"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- 마무리 아멘 문구 -->
+                <p class="text-center font-bold text-[17px] sm:text-[18.5px] text-[#141311] mt-6 mb-3 tracking-tight">
+                    예수 그리스도의 이름으로 기도드립니다. 아멘.
+                </p>
+
+                <!-- 선택형 영문 은혜 문구 -->
+                <div id="pv-english-block" class="text-center font-display text-[14.5px] sm:text-[15.5px] leading-[1.35] text-[#2F2D27] mb-5 font-medium">
+                    Kept by Grace.<br>
+                    Forgiven in Love.<br>
+                    Resting in Him.
+                </div>
+
+                <!-- 맨 아래줄: 표어 모드 vs 특별 광고 모드 (규칙 엄수!) -->
+                <!-- 기본 (광고 없음): 목양교회 + "예수의 흔적을 가지라 (갈6:17)" -->
+                <div id="pv-footer-motto" class="motto-theme-transition w-full rounded-full bg-[#5D6B55] text-[#FAF7F0] px-4 py-2.5 text-center shadow-sm">
+                    <span class="font-bold text-[13px] sm:text-[14px] tracking-wide">목양교회</span>
+                    <span id="pv-footer-motto-divider" class="motto-theme-transition mx-2 text-[#B8C4AF]">|</span>
+                    <span class="font-serif text-[13px] sm:text-[14px]">“예수의 흔적을 가지라 (갈6:17)”</span>
+                </div>
+
+                <!-- 특별 광고 있을 때: 표어를 빼고 광고만 표시! -->
+                <div id="pv-footer-announcement" class="hidden w-full rounded-full bg-[#C87562] text-white px-5 py-2.5 text-center font-bold text-[13px] sm:text-[14px] leading-snug shadow-sm break-keep">
+                </div>
+            </article>
+
+            <!-- 하단 안내 캡션 -->
+            <p class="no-print text-[11px] text-[#837D70] text-center max-w-md leading-relaxed">
+                입력한 성도 명단과 기도 기록은 브라우저에 자동 저장됩니다.<br>
+                ‘이미지 저장 (PNG)’ 버튼으로 <strong>카카오톡 전송에 최적화된 고화질 세로 카드</strong>를 받아보세요.
+            </p>
+        </section>
+    </main>
+
+    <!-- 기도 기록함 모달 -->
+    <div id="history-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-[2px] p-4">
+        <div class="bg-[#FFFEFB] w-full max-w-lg rounded-2xl shadow-2xl border border-[#DFD8CA] overflow-hidden flex flex-col max-h-[85vh]">
+            <div class="px-5 py-4 border-b border-[#EAE4D7] flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-base text-[#292721]">지난 기도 기록함</h3>
+                    <p class="text-xs text-[#797265]">저장해 둔 날짜별 기도문을 다시 불러오거나 삭제할 수 있습니다.</p>
+                </div>
+                <button type="button" id="btn-close-history" class="p-2 rounded-xl hover:bg-[#F2EFE7] text-[#666055] transition">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <div id="history-list" class="p-4 space-y-2.5 overflow-y-auto custom-scroll flex-1"></div>
+        </div>
+    </div>
+
+    <!-- 이미지 저장 예비 모달 (모바일 인앱 브라우저 호환) -->
+    <div id="image-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-sm p-4">
+        <div class="bg-[#FFFEFB] w-full max-w-sm rounded-2xl shadow-2xl p-4 space-y-3 max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between">
+                <h3 class="font-bold text-sm text-[#2A2823]">고화질 기도 카드 생성 완료</h3>
+                <button type="button" id="btn-close-image-modal" class="p-1.5 rounded-lg hover:bg-[#F1EEE5] text-[#6B665A]">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <p class="text-[11px] text-[#756F62]">자동 다운로드가 안 되는 경우 이미지를 길게 눌러(또는 우클릭) 저장해 주세요.</p>
+            <div class="overflow-y-auto custom-scroll flex-1 rounded-xl border border-[#E5DFD2] bg-[#F7F5EE]">
+                <img id="exported-img-preview" alt="생성된 목양교회 기도 카드" class="w-full h-auto block">
+            </div>
+            <a id="btn-modal-download-link" download="목양교회_오늘의기도.png" class="w-full py-2.5 rounded-xl bg-[#586650] hover:bg-[#495642] text-white text-center text-sm font-semibold transition">
+                파일로 다시 다운로드
+            </a>
+        </div>
+    </div>
+
+    <!-- 커스텀 확인 모달 (confirm() 대체) -->
+    <div id="confirm-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-[2px] p-4">
+        <div class="bg-[#FFFEFB] w-full max-w-xs rounded-2xl shadow-2xl border border-[#E2DBD0] p-5 space-y-4">
+            <p id="confirm-modal-message" class="text-sm font-medium text-[#2A2823] leading-relaxed"></p>
+            <div class="flex gap-2 justify-end">
+                <button type="button" id="btn-confirm-cancel" class="px-4 py-2 rounded-xl bg-[#F2EFE8] hover:bg-[#E7E2D7] text-[#555046] text-xs font-semibold transition">취소</button>
+                <button type="button" id="btn-confirm-ok" class="px-4 py-2 rounded-xl bg-[#C87562] hover:bg-[#B46350] text-white text-xs font-semibold transition">확인</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 토스트 알림 -->
+    <div id="toast" class="no-print fixed bottom-5 left-1/2 -translate-x-1/2 translate-y-20 opacity-0 pointer-events-none z-50 px-5 py-3 rounded-2xl bg-[#2F372A] text-[#FAF8F2] text-xs sm:text-sm font-medium shadow-xl flex items-center gap-2 max-w-[92vw]">
+        <span id="toast-dot" class="w-2 h-2 rounded-full bg-[#A5C882] shrink-0"></span>
+        <span id="toast-text">알림</span>
+    </div>
+
+    <script>
+        /**
+         * 목양교회 오늘의 기도 작성기 애플리케이션
+         * - Gemini API (gemini-3-flash-preview) 연동 + 오프라인/제한 환경용 내장 큐레이션 폴백
+         * - localStorage를 통한 중보기도 명단 및 일별 기도 기록 자동 보관
+         * - 순수 Canvas 2D 벡터 렌더링 기반 1080px 고화질 PNG 카드 내보내기 (CORS/taint 완전 방지)
+         */
+
+        // ============================================================
+        // 1. 기본 데이터 및 내장 성경구절/기도 라이브러리 (폴백 겸 샘플)
+        // ============================================================
+        const STORAGE_KEY_STATE = 'mokyang_prayer_studio_state_v1';
+        const STORAGE_KEY_HISTORY = 'mokyang_prayer_studio_history_v1';
+
+        const WEEKDAYS_KO = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+
+        // 전체 카드(한지·샌드·세이지·스틸블루·허니)와 조화를 이루는 주별 표어 8색 차분한 어스 톤 팔레트
+        const WEEKLY_MOTTO_THEMES = [
+            { id: 'olive',    name: '올리브 세이지',   bg: '#5D6B55', text: '#FAF7F0', divider: '#B8C4AF', softBg: '#F1F4EC', softBorder: '#D5DEC9', softText: '#495642', badgeBg: '#E6ECE0' },
+            { id: 'slate',    name: '스틸 블루',       bg: '#546A78', text: '#F7FAFC', divider: '#B4C5D0', softBg: '#EFF4F7', softBorder: '#CFDCE4', softText: '#3F525E', badgeBg: '#E1EAF0' },
+            { id: 'taupe',    name: '웜 토프 브라운',  bg: '#7A6552', text: '#FAF7F2', divider: '#D0BFB0', softBg: '#F5F0EB', softBorder: '#E0D5C8', softText: '#5F4E3E', badgeBg: '#EAE0D6' },
+            { id: 'moss',     name: '딥 모스 그린',    bg: '#4E6659', text: '#F5F8F6', divider: '#ADC3B7', softBg: '#EEF3F0', softBorder: '#CFDDD5', softText: '#3B4F44', badgeBg: '#E0EAE4' },
+            { id: 'bronze',   name: '앤티크 브론즈',   bg: '#7A633A', text: '#FCF9F1', divider: '#D4C29B', softBg: '#F6F2E8', softBorder: '#E2D7BE', softText: '#5E4B2B', badgeBg: '#ECE3CE' },
+            { id: 'rosewood', name: '뮤트 로즈우드',   bg: '#7B5D63', text: '#FAF5F6', divider: '#CFB9BD', softBg: '#F5EFF0', softBorder: '#E1D3D6', softText: '#5F464B', badgeBg: '#EBDFE1' },
+            { id: 'stone',    name: '웜 스톤 그레이',  bg: '#5B5A53', text: '#F7F5EE', divider: '#C0BEB5', softBg: '#F1F0EB', softBorder: '#DBD9D0', softText: '#44433D', badgeBg: '#E6E4DC' },
+            { id: 'indigo',   name: '더스티 인디고',   bg: '#4D5E70', text: '#F5F7FA', divider: '#B0BECE', softBg: '#EEF2F6', softBorder: '#D0DAE4', softText: '#3A4857', badgeBg: '#E0E7EF' },
+        ];
+
+        // 오늘 날짜(YYYY-MM-DD) 반환 (시스템 현지 시간 기준)
+        function getTodayIsoString() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        // 업로드하신 이미지 내용과 동일한 초기 기본 상태
+        function createDefaultState() {
+            return {
+                date: getTodayIsoString(),
+                theme: '',
+                verseText: '쉬지 말고 기도하라',
+                verseRef: '데살로니가전서 5:17',
+                praise: '은혜로우신 하나님 아버지, 오늘 하루도 우리의 삶을 안전하게 지켜 주시고 주님의 은혜 안에서 거하게 하시니 감사합니다.',
+                church: '2026년을 은혜롭게 마무리하게 하시고, 2027년에는 목양교회가 더욱 영적 성숙과 성장을 이루는 공동체가 되게 하소서.\n진행 중인 교회 건물 매각도 주님의 선하신 뜻 안에서 형통하게 이루어지기를 간절히 기도합니다.',
+                sickList: [
+                    { id: 's1', name: '홍석봉 집사', detail: '수술 후 쾌차', active: true },
+                    { id: 's2', name: '구준서 형제', detail: '재검사와 심장 및 피부암 치유', active: true },
+                    { id: 's3', name: '김원 성도', detail: '비인두 혹 수술', active: true },
+                    { id: 's4', name: '이미수 권사', detail: '파킨슨병 회복', active: true },
+                    { id: 's5', name: '한영복 장로', detail: '어지럼증 회복', active: true },
+                ],
+                sickText: '질병으로 고통받는 환우 성도들을 불쌍히 여기사, 홍석봉 집사의 수술 후 쾌차, 구준서 형제의 재검사와 심장 및 피부암 치유, 김원 성도의 비인두 혹 수술, 이미수 권사와 한영복 장로의 파킨슨병 및 어지럼증 회복을 이루어 주소서.',
+                familyList: [
+                    { id: 'f1', name: '김학남 집사 가정', detail: '마음의 상처 치유와 자녀 신앙 회복', active: true },
+                    { id: 'f2', name: '송상숙 집사', detail: '딸 기은 자매의 회복', active: true },
+                    { id: 'f3', name: '정헌구 형제', detail: '집의 공실 세입자를 찾는 일 인도', active: true },
+                ],
+                familyText: '김학남 집사 가정의 마음의 상처 치유와 자녀 신앙 회복, 송상숙 집사 딸 기은 자매의 회복, 정헌구 형제 집의 공실 세입자를 찾는 일까지 주께서 은혜로 인도하옵소서.',
+                announcement: '', // 비워두면 기본 표어("목양교회 | 예수의 흔적을 가지라 (갈6:17)") 자동 표시
+                showEnglish: true,
+                mottoThemeOverride: null, // null이면 날짜 기준 주별 색상 자동 적용
+            };
+        }
+
+        // 내장 성경구절 및 큐레이션 기도 (네트워크 오류/오프라인 시 폴백용)
+        const CURATED_VERSES = [
+            { text: '쉬지 말고 기도하라', ref: '데살로니가전서 5:17' },
+            { text: '여호와는 나의 목자시니 내게 부족함이 없으리로다', ref: '시편 23:1' },
+            { text: '두려워하지 말라 내가 너와 함께 함이라 놀라지 말라 나는 네 하나님이 됨이라', ref: '이사야 41:10' },
+            { text: '아무 것도 염려하지 말고 다만 모든 일에 기도와 간구로 하나님께 아뢰라', ref: '빌립보서 4:6' },
+            { text: '수고하고 무거운 짐 진 자들아 다 내게로 오라 내가 너희를 쉬게 하리라', ref: '마태복음 11:28' },
+            { text: '내게 능력 주시는 자 안에서 내가 모든 것을 할 수 있느니라', ref: '빌립보서 4:13' },
+            { text: '너의 행사를 여호와께 맡기라 그리하면 네가 경영하는 것이 이루어지리라', ref: '잠언 16:3' },
+            { text: '항상 기뻐하라 쉬지 말고 기도하라 범사에 감사하라', ref: '데살로니가전서 5:16-18' },
+            { text: '여호와를 앙망하는 자는 새 힘을 얻으리니', ref: '이사야 40:31' },
+            { text: '내가 산을 향하여 눈을 들리라 나의 도움이 어디서 올까', ref: '시편 121:1' },
+            { text: '너희가 내 안에 거하고 내 말이 너희 안에 거하면 무엇이든지 원하는 대로 구하라', ref: '요한복음 15:7' },
+            { text: '주의 말씀은 내 발에 등이요 내 길에 빛이니이다', ref: '시편 119:105' },
+        ];
+
+        const CURATED_PRAISES = [
+            '은혜로우신 하나님 아버지, 오늘 하루도 우리의 삶을 안전하게 지켜 주시고 주님의 은혜 안에서 거하게 하시니 감사합니다.',
+            '사랑이 풍성하신 주님, 새로운 아침의 호흡과 소망을 주시니 감사합니다. 오늘도 주님 말씀에 귀 기울이며 감사로 시작하게 하옵소서.',
+            '우리의 목자 되시는 하나님, 어떤 형편 속에서도 변함없는 사랑으로 붙드시고 인도하심을 찬양합니다. 주님께 모든 영광을 올려드립니다.',
+            '거룩하신 아버지 하나님, 지친 마음을 위로하시고 새 힘을 부어 주시니 감사합니다. 오늘도 주님의 평강 안에 머무르게 하소서.',
+        ];
+
+        const CURATED_CHURCH_PRAYERS = [
+            '목양교회가 주님의 몸 된 공동체로서 날마다 말씀과 기도로 굳게 서게 하시고, 예배마다 성령의 은혜와 치유가 넘쳐나게 하옵소서.',
+            '목양교회 모든 성도들이 사랑으로 하나 되어 지역 사회를 섬기게 하시고, 교회의 모든 계획과 발걸음이 주님의 선하신 뜻 안에서 형통하게 하소서.',
+            '주님, 목양교회의 강단을 지켜 주시고 다음 세대가 믿음의 반석 위에 든든히 세워지게 하옵소서. 교회의 모든 재정과 처소 위에도 친히 인도하여 주소서.',
+        ];
+
+        // 앱 전역 상태
+        let state = loadState();
+        let historyRecords = loadHistory();
+        let isGenerating = false;
+        let confirmCallback = null;
+
+        // ============================================================
+        // 2. 로컬 스토리지 저장/로드 및 날짜 포맷 유틸
+        // ============================================================
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_STATE);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    return { ...createDefaultState(), ...parsed };
+                }
+            } catch (e) {
+                // 샌드박스 환경에서 스토리지 접근 불가 시 무시
+            }
+            return createDefaultState();
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(state));
+            } catch (e) {
+                // 무시
+            }
+        }
+
+        function loadHistory() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_HISTORY);
+                if (raw) return JSON.parse(raw);
+            } catch (e) {}
+            return [];
+        }
+
+        function saveHistory() {
+            try {
+                localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(historyRecords));
+            } catch (e) {}
+        }
+
+        // '2026-12-28' -> '2026.12.28 월요일'
+        function formatKoreanDateBadge(isoDate) {
+            if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) {
+                return formatKoreanDateBadge(getTodayIsoString());
+            }
+            const [y, m, d] = isoDate.split('-').map(Number);
+            const dt = new Date(y, m - 1, d);
+            const dayName = WEEKDAYS_KO[dt.getDay()];
+            return `${y}.${String(m).padStart(2, '0')}.${String(d).padStart(2, '0')} ${dayName}`;
+        }
+
+        // 주일(일요일) 시작 기준 연간 주차 및 연속 주차 인덱스 계산 (연말~연초 동일 주 색상 유지)
+        function getChurchWeekInfo(isoDate) {
+            const safeIso = (isoDate && /^\d{4}-\d{2}-\d{2}$/.test(isoDate)) ? isoDate : getTodayIsoString();
+            const [y, m, d] = safeIso.split('-').map(Number);
+            const currentUtc = Date.UTC(y, m - 1, d);
+            const startOfYearUtc = Date.UTC(y, 0, 1);
+            const firstDayOffset = new Date(startOfYearUtc).getUTCDay();
+            const dayOfYear = Math.floor((currentUtc - startOfYearUtc) / 86400000);
+            const weekNum = Math.floor((dayOfYear + firstDayOffset) / 7) + 1;
+
+            // 1970-01-04(일요일) 기준 연속 주차: 해가 바뀌어도 같은 주일은 동일 색상을 유지
+            const epochSundayUtc = Date.UTC(1970, 0, 4);
+            const continuousWeek = Math.floor((currentUtc - epochSundayUtc) / (7 * 86400000));
+            return { weekNum, continuousWeek };
+        }
+
+        // 현재 상태(또는 기록 스냅샷)에 적용할 주별 표어 테마 반환
+        function getActiveMottoTheme(targetState = state) {
+            const { weekNum, continuousWeek } = getChurchWeekInfo(targetState?.date);
+            const len = WEEKLY_MOTTO_THEMES.length;
+            const autoIdx = ((continuousWeek % len) + len) % len;
+            const hasOverride = typeof targetState?.mottoThemeOverride === 'number' &&
+                targetState.mottoThemeOverride >= 0 &&
+                targetState.mottoThemeOverride < len;
+            const activeIdx = hasOverride ? targetState.mottoThemeOverride : autoIdx;
+            return {
+                ...WEEKLY_MOTTO_THEMES[activeIdx],
+                weekNum,
+                autoIdx,
+                index: activeIdx,
+                isManual: hasOverride,
+            };
+        }
+
+        // 고유 ID 생성
+        function genId(prefix) {
+            return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        }
+
+        // ============================================================
+        // 3. 토스트 & 커스텀 확인 모달 (alert / confirm 절대 미사용)
+        // ============================================================
+        let toastTimer = null;
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            const toastText = document.getElementById('toast-text');
+            const toastDot = document.getElementById('toast-dot');
+            toastText.textContent = message;
+
+            toastDot.className = 'w-2 h-2 rounded-full shrink-0 ' + (
+                type === 'error' ? 'bg-[#E58A76]' :
+                type === 'warn' ? 'bg-[#E8C568]' :
+                'bg-[#A5C882]'
+            );
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        function openConfirmModal(message, onOk) {
+            document.getElementById('confirm-modal-message').textContent = message;
+            confirmCallback = onOk;
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            confirmCallback = null;
+        }
+
+        // ============================================================
+        // 4. UI 입력 ↔ 상태 ↔ 실시간 미리보기 동기화
+        // ============================================================
+        function syncFormInputsFromState() {
+            document.getElementById('input-date').value = state.date;
+            document.getElementById('input-theme').value = state.theme || '';
+            document.getElementById('input-verse-text').value = state.verseText;
+            document.getElementById('input-verse-ref').value = state.verseRef;
+            document.getElementById('input-praise').value = state.praise;
+            document.getElementById('input-church').value = state.church;
+            document.getElementById('input-sick').value = state.sickText;
+            document.getElementById('input-family').value = state.familyText;
+            document.getElementById('input-announcement').value = state.announcement;
+            document.getElementById('chk-show-english').checked = state.showEnglish !== false;
+            renderIntercessoryLists();
+            renderPreviewCard();
+            updateHistoryBadge();
+        }
+
+        function renderPreviewCard() {
+            // 날짜
+            document.getElementById('pv-date-badge').textContent = formatKoreanDateBadge(state.date);
+
+            // 성경 구절 (따옴표 중복 방지)
+            const cleanVerse = (state.verseText || '쉬지 말고 기도하라').replace(/^[“"]+|[”"]+$/g, '').trim();
+            document.getElementById('pv-verse-text').textContent = `“${cleanVerse}”`;
+            document.getElementById('pv-verse-ref').textContent = state.verseRef ? `— ${state.verseRef.replace(/^[—\-–\s]+/, '')}` : '';
+
+            // 4대 기도 섹션
+            document.getElementById('pv-praise').textContent = state.praise || '감사와 찬양의 기도가 이곳에 표시됩니다.';
+            document.getElementById('pv-church').textContent = state.church || '목양교회를 위한 기도가 이곳에 표시됩니다.';
+            document.getElementById('pv-sick').textContent = state.sickText || '환우 성도들을 위한 중보기도가 이곳에 표시됩니다.';
+            document.getElementById('pv-family').textContent = state.familyText || '성도 가정들을 위한 중보기도가 이곳에 표시됩니다.';
+
+            // 하단 영문 축복문구
+            document.getElementById('pv-english-block').style.display = (state.showEnglish !== false) ? 'block' : 'none';
+
+            // 맨 아래줄 규칙: 특별 광고가 있으면 표어를 빼고 광고만 넣음!
+            const ann = (state.announcement || '').trim();
+            const mottoEl = document.getElementById('pv-footer-motto');
+            const mottoDividerEl = document.getElementById('pv-footer-motto-divider');
+            const annEl = document.getElementById('pv-footer-announcement');
+            const badgeEl = document.getElementById('footer-mode-badge');
+            const mottoInfoEl = document.getElementById('motto-preview-info');
+            const mottoInfoTextEl = document.getElementById('motto-info-text');
+            const mottoInfoDividerEl = document.getElementById('motto-info-divider');
+            const mottoSwatchDotEl = document.getElementById('motto-swatch-dot');
+            const mottoWeekLabelEl = document.getElementById('motto-week-label');
+            const dotEl = document.getElementById('announcement-status-dot');
+            const mottoTheme = getActiveMottoTheme(state);
+
+            // 주별 조화 색상 팔레트 스와치 갱신
+            renderWeeklyPaletteSwatches(mottoTheme);
+
+            // 설정 안내 카드 내 표어 색상 미리보기 반영
+            mottoInfoEl.style.backgroundColor = mottoTheme.softBg;
+            mottoInfoEl.style.borderColor = mottoTheme.softBorder;
+            mottoInfoTextEl.style.color = mottoTheme.softText;
+            mottoInfoDividerEl.style.color = mottoTheme.divider;
+            mottoSwatchDotEl.style.backgroundColor = mottoTheme.bg;
+            mottoWeekLabelEl.style.backgroundColor = mottoTheme.badgeBg;
+            mottoWeekLabelEl.style.color = mottoTheme.softText;
+            mottoWeekLabelEl.textContent = mottoTheme.isManual
+                ? `미리보기 · ${mottoTheme.name}`
+                : `${mottoTheme.weekNum}주차 · ${mottoTheme.name}`;
+
+            if (ann.length > 0) {
+                // 특별 광고 모드: 표어 완전 제거, 광고만 출력
+                mottoEl.classList.add('hidden');
+                annEl.classList.remove('hidden');
+                annEl.textContent = ann;
+                badgeEl.textContent = '현재: 특별 광고 모드 (표어 제외됨)';
+                badgeEl.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#F9E4DF] text-[#A9503D]';
+                badgeEl.style.backgroundColor = '';
+                badgeEl.style.color = '';
+                mottoInfoEl.classList.add('opacity-45');
+                mottoInfoTextEl.classList.add('line-through');
+                dotEl.className = 'w-2.5 h-2.5 rounded-full animate-pulse';
+                dotEl.style.backgroundColor = '#C87562';
+            } else {
+                // 기본 표어 모드: 주별 조화 색상 적용 + 목양교회 표어
+                mottoEl.classList.remove('hidden');
+                mottoEl.style.backgroundColor = mottoTheme.bg;
+                mottoEl.style.color = mottoTheme.text;
+                mottoDividerEl.style.color = mottoTheme.divider;
+                annEl.classList.add('hidden');
+                badgeEl.textContent = mottoTheme.isManual
+                    ? `현재: 표어 (${mottoTheme.name})`
+                    : `현재: ${mottoTheme.weekNum}주차 표어 자동`;
+                badgeEl.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full';
+                badgeEl.style.backgroundColor = mottoTheme.badgeBg;
+                badgeEl.style.color = mottoTheme.softText;
+                mottoInfoEl.classList.remove('opacity-45');
+                mottoInfoTextEl.classList.remove('line-through');
+                dotEl.className = 'w-2.5 h-2.5 rounded-full';
+                dotEl.style.backgroundColor = mottoTheme.bg;
+            }
+        }
+
+        // 하단 주별 8색 팔레트 도트 렌더링 및 클릭 미리보기 바인딩
+        function renderWeeklyPaletteSwatches(activeTheme) {
+            const strip = document.getElementById('motto-palette-strip');
+            const autoBtn = document.getElementById('btn-motto-auto');
+            if (!strip) return;
+
+            strip.innerHTML = '';
+            WEEKLY_MOTTO_THEMES.forEach((theme, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                const isSelected = idx === activeTheme.index;
+                const isAutoWeek = idx === activeTheme.autoIdx;
+                btn.title = isAutoWeek ? `${theme.name} (${activeTheme.weekNum}주차 자동)` : `${theme.name} (미리보기)`;
+                btn.setAttribute('aria-label', btn.title);
+                btn.className = `w-5 h-5 rounded-full transition transform focus:outline-none ${
+                    isSelected ? 'scale-110 ring-2 ring-offset-2 ring-[#2C2A24]/50' : 'opacity-75 hover:opacity-100 hover:scale-105'
+                }`;
+                btn.style.backgroundColor = theme.bg;
+                btn.addEventListener('click', () => {
+                    state.mottoThemeOverride = (idx === activeTheme.autoIdx) ? null : idx;
+                    saveState();
+                    renderPreviewCard();
+                    showToast(
+                        idx === activeTheme.autoIdx
+                            ? `${activeTheme.weekNum}주차 기본 색상(${theme.name})으로 표시합니다.`
+                            : `표어 색상 미리보기: ${theme.name}`
+                    );
+                });
+                strip.appendChild(btn);
+            });
+
+            if (autoBtn) {
+                autoBtn.classList.toggle('hidden', !activeTheme.isManual);
+            }
+        }
+
+        // 환우 / 가정 명단 렌더링
+        function renderIntercessoryLists() {
+            const renderList = (containerId, list, type, accentClass, countLabelId, unit) => {
+                const container = document.getElementById(containerId);
+                const activeCount = list.filter(item => item.active).length;
+                document.getElementById(countLabelId).textContent = `${activeCount}/${list.length}${unit}`;
+                container.innerHTML = '';
+
+                if (list.length === 0) {
+                    const emptyMsg = document.createElement('p');
+                    emptyMsg.className = 'text-xs text-[#8E877A] italic py-2 px-1';
+                    emptyMsg.textContent = '등록된 항목이 없습니다. 위에서 추가하거나 비워두고 AI 자동 작성을 누르세요.';
+                    container.appendChild(emptyMsg);
+                    return;
+                }
+
+                list.forEach(item => {
+                    const row = document.createElement('div');
+                    row.className = `flex items-center gap-2 px-2.5 py-1.5 rounded-xl border text-xs transition ${
+                        item.active ? 'bg-white border-[#DFD8CA]' : 'bg-[#F3F0EA] border-transparent opacity-60'
+                    }`;
+
+                    const chk = document.createElement('input');
+                    chk.type = 'checkbox';
+                    chk.checked = item.active;
+                    chk.className = `w-3.5 h-3.5 rounded shrink-0 cursor-pointer ${accentClass}`;
+                    chk.addEventListener('change', () => {
+                        item.active = chk.checked;
+                        saveState();
+                        renderIntercessoryLists();
+                    });
+
+                    const textWrap = document.createElement('div');
+                    textWrap.className = 'flex-1 min-w-0 flex flex-wrap items-baseline gap-x-1.5';
+                    const nameSpan = document.createElement('span');
+                    nameSpan.className = 'font-bold text-[#2D2A24]';
+                    nameSpan.textContent = item.name;
+                    const detailSpan = document.createElement('span');
+                    detailSpan.className = 'text-[#5C564C] break-keep';
+                    detailSpan.textContent = item.detail;
+                    textWrap.appendChild(nameSpan);
+                    if (item.detail) textWrap.appendChild(detailSpan);
+
+                    const editBtn = document.createElement('button');
+                    editBtn.type = 'button';
+                    editBtn.className = 'p-1 text-[#7D7669] hover:text-[#4F5C47] shrink-0';
+                    editBtn.title = '수정';
+                    editBtn.innerHTML = '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+                    editBtn.addEventListener('click', () => {
+                        if (type === 'sick') {
+                            document.getElementById('sick-new-name').value = item.name;
+                            document.getElementById('sick-new-detail').value = item.detail;
+                            state.sickList = state.sickList.filter(i => i.id !== item.id);
+                        } else {
+                            document.getElementById('family-new-name').value = item.name;
+                            document.getElementById('family-new-detail').value = item.detail;
+                            state.familyList = state.familyList.filter(i => i.id !== item.id);
+                        }
+                        saveState();
+                        renderIntercessoryLists();
+                        showToast('위 입력칸으로 불러왔습니다. 수정 후 [+ 추가]를 눌러주세요.');
+                    });
+
+                    const delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.className = 'p-1 text-[#999081] hover:text-[#C87562] shrink-0';
+                    delBtn.title = '삭제';
+                    delBtn.innerHTML = '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+                    delBtn.addEventListener('click', () => {
+                        if (type === 'sick') {
+                            state.sickList = state.sickList.filter(i => i.id !== item.id);
+                        } else {
+                            state.familyList = state.familyList.filter(i => i.id !== item.id);
+                        }
+                        saveState();
+                        renderIntercessoryLists();
+                    });
+
+                    row.appendChild(chk);
+                    row.appendChild(textWrap);
+                    row.appendChild(editBtn);
+                    row.appendChild(delBtn);
+                    container.appendChild(row);
+                });
+            };
+
+            renderList('sick-list-container', state.sickList, 'sick', 'accent-[#5D7B8E]', 'sick-count-label', '명');
+            renderList('family-list-container', state.familyList, 'family', 'accent-[#A47D5B]', 'family-count-label', '가정');
+        }
+
+        // 체크된 명단으로 한국어 문장 자동 조합
+        function composeSickParagraph(list) {
+            const active = list.filter(i => i.active);
+            if (active.length === 0) {
+                return '육신의 연약함과 질병으로 고통받는 모든 환우 성도들을 불쌍히 여기사, 주님의 치유의 손길로 어루만져 주시고 온전한 회복과 평안을 허락하여 주소서.';
+            }
+            const phrases = active.map(i => i.detail ? `${i.name}의 ${i.detail}` : `${i.name}의 온전한 치유와 회복`);
+            return `질병으로 고통받는 환우 성도들을 불쌍히 여기사, ${phrases.join(', ')}을(를) 이루어 주소서.`;
+        }
+
+        function composeFamilyParagraph(list) {
+            const active = list.filter(i => i.active);
+            if (active.length === 0) {
+                return '목양교회 모든 성도의 가정을 주님께서 친히 돌보아 주사, 마음의 평안과 치유가 넘치게 하시고 자녀들의 믿음과 일터 위에도 풍성한 은혜로 인도하옵소서.';
+            }
+            const phrases = active.map(i => i.detail ? `${i.name} ${i.detail}` : `${i.name}의 평안과 형통`);
+            return `${phrases.join(', ')}까지 주께서 선하신 은혜로 인도하옵소서.`;
+        }
+
+        // ============================================================
+        // 5. Gemini API 연동 (Exponential Backoff + 구조화 JSON 응답)
+        // ============================================================
+        async function callGeminiWithBackoff(payload, retries = 4) {
+            const apiKey = ""; // 런타임 환경에서 자동 주입됨
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            let delay = 1000;
+            for (let attempt = 0; attempt <= retries; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload),
+                    });
+
+                    if (!response.ok) {
+                        if ((response.status === 429 || response.status >= 500) && attempt < retries) {
+                            await new Promise(res => setTimeout(res, delay));
+                            delay *= 2;
+                            continue;
+                        }
+                        throw new Error(`API HTTP ${response.status}`);
+                    }
+                    return await response.json();
+                } catch (err) {
+                    if (attempt < retries) {
+                        await new Promise(res => setTimeout(res, delay));
+                        delay *= 2;
+                        continue;
+                    }
+                    throw err;
+                }
+            }
+        }
+
+        function setGeneratingUI(active) {
+            isGenerating = active;
+            const btn = document.getElementById('btn-generate-all');
+            const sparkle = document.getElementById('icon-gen-sparkle');
+            const spin = document.getElementById('icon-gen-spin');
+            const label = document.getElementById('label-gen-btn');
+            const vBtn = document.getElementById('btn-generate-verse');
+
+            btn.disabled = active;
+            vBtn.disabled = active;
+            if (active) {
+                sparkle.classList.add('hidden');
+                spin.classList.remove('hidden');
+                label.textContent = '정성껏 기도문을 작성하고 있습니다...';
+            } else {
+                sparkle.classList.remove('hidden');
+                spin.classList.add('hidden');
+                label.textContent = 'AI로 오늘의 기도 + 성경구절 자동 작성';
+            }
+        }
+
+        // 전체 기도 + 어울리는 성경구절 자동 생성
+        async function generateDailyPrayerWithAI() {
+            if (isGenerating) return;
+            setGeneratingUI(true);
+
+            const dateStr = formatKoreanDateBadge(state.date);
+            const theme = document.getElementById('input-theme').value.trim();
+            const quickNote = document.getElementById('input-quick-note').value.trim();
+            const includeLists = document.getElementById('chk-include-lists').checked;
+            const freshChurch = document.getElementById('chk-fresh-church').checked;
+
+            const activeSick = includeLists
+                ? state.sickList.filter(i => i.active).map(i => `${i.name}: ${i.detail}`).join('; ')
+                : '';
+            const activeFamily = includeLists
+                ? state.familyList.filter(i => i.active).map(i => `${i.name}: ${i.detail}`).join('; ')
+                : '';
+
+            const currentChurchMemo = freshChurch ? '' : (state.church || '').trim();
+            const currentPraiseMemo = (state.praise || '').trim();
+
+            const systemPrompt = `당신은 따뜻하고 깊은 영성을 지닌 대한민국 '목양교회'의 담임목사입니다. 매일 아침 목양교회 성도들에게 카카오톡 이미지 카드로 보낼 짧고 정갈하며 은혜로운 '오늘의 기도'를 작성합니다.
+
+작성 원칙:
+1. 성경 구절은 개역개정 성경의 정확한 문구 중 오늘의 기도 내용과 날짜·주제에 가장 잘 어울리는 한 구절(짧고 울림 있는 구절)을 고릅니다. 따옴표 없이 순수 구절만 verseText에, 한글 성경명과 장절(예: 데살로니가전서 5:17)을 verseRef에 넣습니다.
+2. '추가·변경할 기도 요청 메모'가 있으면 그 지시를 최우선으로 반영하여 성도 이름이나 기도제목을 추가·변경·제외합니다.
+3. 환우 명단(activeSick)이나 가정 명단(activeFamily)이 주어지면, 해당 성도님들의 이름과 기도제목을 하나도 빠뜨리지 않고 자연스럽고 경건한 기도 문장으로 정돈합니다.
+4. 어떤 항목의 입력 내용이나 명단이 비어 있으면, 목양교회 성도들에게 위로와 힘이 되는 적절한 기도를 스스로 정성껏 작성합니다.
+5. 문체는 한국 개신교의 정통 기도문 어조("~감사합니다", "~하소서", "~인도하옵소서")를 사용하며, 각 카드에 보기 좋게 2~3문장(공백 포함 90~170자 내외)으로 간결하고 아름답게 작성합니다.
+6. 마무리 멘트("예수 그리스도의 이름으로 기도드립니다. 아멘.")나 표어/광고는 각 항목 안에 넣지 마세요.`;
+
+            const userQuery = `날짜: ${dateStr}
+원하는 기도 주제/분위기: ${theme || '(지정 없음 — 오늘 날짜와 어울리는 새롭고 은혜로운 주제로 작성)'}
+이전 성경구절 (가능하면 다른 구절 추천): ${state.verseText} (${state.verseRef})
+사용자의 추가·변경 메모: ${quickNote || '(없음)'}
+
+[기존 입력 참고]
+- 감사와 찬양 메모: ${currentPraiseMemo ? '(새롭게 쓰되 분위기를 살려 작성)' : '(비어 있음 — 알아서 작성)'}
+- 목양교회 기도 유지/참고 내용: ${currentChurchMemo || '(비어 있음 — 목양교회를 위한 새 기도를 알아서 작성)'}
+- 반영할 환우 중보 명단: ${activeSick || '(비어 있음 — 환우 성도 일반 치유 기도를 알아서 작성)'}
+- 반영할 성도 가정 중보 명단: ${activeFamily || '(비어 있음 — 성도 가정 평안과 믿음 기도를 알아서 작성)'}
+
+위 내용을 반영하여 오늘의 성경구절과 4개의 기도 섹션을 JSON으로 작성해 주세요.`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                generationConfig: {
+                    responseMimeType: 'application/json',
+                    responseSchema: {
+                        type: 'OBJECT',
+                        properties: {
+                            verseText: { type: 'STRING' },
+                            verseRef: { type: 'STRING' },
+                            praise: { type: 'STRING' },
+                            church: { type: 'STRING' },
+                            sickText: { type: 'STRING' },
+                            familyText: { type: 'STRING' },
+                        },
+                        required: ['verseText', 'verseRef', 'praise', 'church', 'sickText', 'familyText'],
+                    },
+                },
+            };
+
+            try {
+                const result = await callGeminiWithBackoff(payload, 3);
+                const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!text) throw new Error('응답이 비어 있습니다.');
+                const parsed = JSON.parse(text);
+
+                state.verseText = (parsed.verseText || state.verseText).replace(/^[“"]+|[”"]+$/g, '').trim();
+                state.verseRef = (parsed.verseRef || state.verseRef).trim();
+                state.praise = (parsed.praise || state.praise).trim();
+                state.church = (parsed.church || state.church).trim();
+                state.sickText = (parsed.sickText || state.sickText).trim();
+                state.familyText = (parsed.familyText || state.familyText).trim();
+
+                saveState();
+                syncFormInputsFromState();
+                showToast('오늘의 기도와 어울리는 성경구절을 새롭게 작성했습니다.');
+            } catch (err) {
+                // 오프라인/API 불가 시 정성껏 준비한 내장 큐레이션 폴백 실행
+                applyOfflineFallbackPrayer(includeLists, freshChurch, quickNote);
+                showToast('AI 연결이 원활하지 않아 내장 말씀·기도 문장으로 구성했습니다.', 'warn');
+            } finally {
+                setGeneratingUI(false);
+            }
+        }
+
+        // 성경 구절만 새로 추천받기
+        async function refreshVerseOnlyWithAI() {
+            if (isGenerating) return;
+            setGeneratingUI(true);
+
+            const payload = {
+                contents: [{
+                    parts: [{
+                        text: `아래 기도문에 가장 잘 어울리는 개역개정 성경 한 구절을 골라 주세요. 현재 구절(${state.verseRef})과는 다른 구절로 추천하세요.
+기도 요약:
+- 감사: ${state.praise}
+- 교회: ${state.church}
+- 환우: ${state.sickText}
+- 가정: ${state.familyText}`
+                    }]
+                }],
+                systemInstruction: {
+                    parts: [{ text: '정확한 개역개정 성경 본문과 한글 장절만 JSON으로 반환하세요. 본문에 따옴표는 빼세요.' }]
+                },
+                generationConfig: {
+                    responseMimeType: 'application/json',
+                    responseSchema: {
+                        type: 'OBJECT',
+                        properties: {
+                            verseText: { type: 'STRING' },
+                            verseRef: { type: 'STRING' },
+                        },
+                        required: ['verseText', 'verseRef'],
+                    },
+                },
+            };
+
+            try {
+                const result = await callGeminiWithBackoff(payload, 2);
+                const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!text) throw new Error('empty');
+                const parsed = JSON.parse(text);
+                state.verseText = (parsed.verseText || '').replace(/^[“"]+|[”"]+$/g, '').trim();
+                state.verseRef = (parsed.verseRef || '').trim();
+                saveState();
+                syncFormInputsFromState();
+                showToast(`말씀을 변경했습니다: ${state.verseRef}`);
+            } catch (err) {
+                const others = CURATED_VERSES.filter(v => v.ref !== state.verseRef);
+                const pick = others[Math.floor(Math.random() * others.length)] || CURATED_VERSES[0];
+                state.verseText = pick.text;
+                state.verseRef = pick.ref;
+                saveState();
+                syncFormInputsFromState();
+                showToast(`말씀을 변경했습니다: ${pick.ref}`, 'warn');
+            } finally {
+                setGeneratingUI(false);
+            }
+        }
+
+        function applyOfflineFallbackPrayer(includeLists, freshChurch, quickNote) {
+            const others = CURATED_VERSES.filter(v => v.ref !== state.verseRef);
+            const vPick = others[Math.floor(Math.random() * others.length)] || CURATED_VERSES[0];
+            state.verseText = vPick.text;
+            state.verseRef = vPick.ref;
+
+            const pOthers = CURATED_PRAISES.filter(p => p !== state.praise);
+            state.praise = pOthers[Math.floor(Math.random() * pOthers.length)] || CURATED_PRAISES[0];
+
+            if (freshChurch || !state.church.trim()) {
+                const cOthers = CURATED_CHURCH_PRAYERS.filter(c => c !== state.church);
+                state.church = cOthers[Math.floor(Math.random() * cOthers.length)] || CURATED_CHURCH_PRAYERS[0];
+            }
+            if (quickNote) {
+                state.church = `${state.church}\n${quickNote}`;
+            }
+
+            state.sickText = includeLists
+                ? composeSickParagraph(state.sickList)
+                : composeSickParagraph([]);
+            state.familyText = includeLists
+                ? composeFamilyParagraph(state.familyList)
+                : composeFamilyParagraph([]);
+
+            saveState();
+            syncFormInputsFromState();
+        }
+
+        // ============================================================
+        // 6. 카카오톡/문자 공유용 텍스트 생성 및 클립보드 복사
+        // ============================================================
+        function buildShareText() {
+            const dateStr = formatKoreanDateBadge(state.date);
+            const cleanVerse = (state.verseText || '').replace(/^[“"]+|[”"]+$/g, '').trim();
+            const ann = (state.announcement || '').trim();
+
+            const lines = [
+                `[${dateStr}]`,
+                `🙏 The Prayer for 목양교회`,
+                ``,
+                `“${cleanVerse}”`,
+                `— ${state.verseRef}`,
+                ``,
+                `[감사와 찬양]`,
+                state.praise.trim(),
+                ``,
+                `[목양교회 기도]`,
+                state.church.trim(),
+                ``,
+                `[환우 중보기도]`,
+                state.sickText.trim(),
+                ``,
+                `[성도 가정 중보기도]`,
+                state.familyText.trim(),
+                ``,
+                `예수 그리스도의 이름으로 기도드립니다. 아멘.`,
+            ];
+
+            if (state.showEnglish !== false) {
+                lines.push(``, `Kept by Grace. Forgiven in Love. Resting in Him.`);
+            }
+
+            lines.push(``);
+            if (ann.length > 0) {
+                // 특별 광고 시 표어를 빼고 광고만 넣음!
+                lines.push(`📢 ${ann}`);
+            } else {
+                // 기본 표어: 목양교회 + "예수의 흔적을 가지라 (갈6:17)"
+                lines.push(`목양교회`);
+                lines.push(`"예수의 흔적을 가지라 (갈6:17)"`);
+            }
+
+            return lines.join('\n');
+        }
+
+        function copyTextToClipboard(text) {
+            // iframe 샌드박스 호환을 위해 document.execCommand('copy') 우선 사용
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.left = '-9999px';
+                ta.style.top = '0';
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                const ok = document.execCommand('copy');
+                document.body.removeChild(ta);
+                if (ok) {
+                    showToast('카카오톡/문자용 기도문이 복사되었습니다!');
+                    return;
+                }
+            } catch (e) {}
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text)
+                    .then(() => showToast('카카오톡/문자용 기도문이 복사되었습니다!'))
+                    .catch(() => showToast('복사에 실패했습니다. 다시 시도해 주세요.', 'error'));
+            } else {
+                showToast('이 브라우저에서는 복사가 제한됩니다.', 'error');
+            }
+        }
+
+        // ============================================================
+        // 7. 고화질 PNG 카드 렌더러 (순수 Canvas 2D — 오프라인/CORS 안전)
+        // ============================================================
+        function wrapKoreanText(ctx, text, maxWidth) {
+            const resultLines = [];
+            const paragraphs = (text || '').split('\n');
+
+            paragraphs.forEach(para => {
+                if (!para.trim()) {
+                    resultLines.push('');
+                    return;
+                }
+                const words = para.split(' ');
+                let currentLine = '';
+
+                words.forEach(word => {
+                    const testLine = currentLine ? `${currentLine} ${word}` : word;
+                    if (ctx.measureText(testLine).width <= maxWidth) {
+                        currentLine = testLine;
+                    } else {
+                        if (currentLine) resultLines.push(currentLine);
+                        // 단어 하나가 maxWidth보다 긴 경우 글자 단위로 분리
+                        if (ctx.measureText(word).width > maxWidth) {
+                            let chunk = '';
+                            for (const ch of word) {
+                                if (ctx.measureText(chunk + ch).width <= maxWidth) {
+                                    chunk += ch;
+                                } else {
+                                    resultLines.push(chunk);
+                                    chunk = ch;
+                                }
+                            }
+                            currentLine = chunk;
+                        } else {
+                            currentLine = word;
+                        }
+                    }
+                });
+                if (currentLine) resultLines.push(currentLine);
+            });
+
+            return resultLines;
+        }
+
+        function drawRoundRectPath(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.lineTo(x + w - r, y);
+            ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+            ctx.lineTo(x + w, y + h - r);
+            ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            ctx.lineTo(x + r, y + h);
+            ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+            ctx.lineTo(x, y + r);
+            ctx.quadraticCurveTo(x, y, x + r, y);
+            ctx.closePath();
+        }
+
+        // 올리브 가지 + 십자가 그리기 (상단)
+        function drawTopOrnament(ctx, centerX, topY) {
+            ctx.save();
+            // 좌/우 줄기
+            const drawBranch = (dir) => {
+                ctx.save();
+                ctx.translate(centerX, topY + 34);
+                ctx.scale(dir, 1);
+                ctx.strokeStyle = '#8C977B';
+                ctx.lineWidth = 3;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(38, 12);
+                ctx.quadraticCurveTo(95, 10, 158, -18);
+                ctx.stroke();
+
+                const drawLeaf = (lx, ly, angle, rx, ry, fill) => {
+                    ctx.save();
+                    ctx.translate(lx, ly);
+                    ctx.rotate(angle);
+                    ctx.fillStyle = fill;
+                    ctx.strokeStyle = '#7C886C';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.restore();
+                };
+
+                drawLeaf(68, -2, -0.7, 17, 7, '#B5C0A5');
+                drawLeaf(102, -12, -0.75, 16, 7, '#A9B598');
+                drawLeaf(135, -22, -0.8, 15, 6.5, '#B5C0A5');
+                drawLeaf(76, 17, 0.5, 16, 7, '#A9B598');
+                drawLeaf(112, 8, 0.4, 15, 6.5, '#B5C0A5');
+
+                ctx.fillStyle = '#CBB084';
+                ctx.beginPath(); ctx.arc(54, -4, 5, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(92, 16, 4.5, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+            };
+
+            drawBranch(-1);
+            drawBranch(1);
+
+            // 중앙 골드 십자가
+            ctx.fillStyle = '#FAF7EF';
+            ctx.strokeStyle = '#B69463';
+            ctx.lineWidth = 3.6;
+            ctx.lineJoin = 'round';
+            const cx = centerX;
+            const cy = topY;
+            ctx.beginPath();
+            ctx.moveTo(cx - 7, cy);
+            ctx.lineTo(cx + 7, cy);
+            ctx.lineTo(cx + 7, cy + 20);
+            ctx.lineTo(cx + 26, cy + 20);
+            ctx.lineTo(cx + 26, cy + 33);
+            ctx.lineTo(cx + 7, cy + 33);
+            ctx.lineTo(cx + 7, cy + 74);
+            ctx.lineTo(cx - 7, cy + 74);
+            ctx.lineTo(cx - 7, cy + 33);
+            ctx.lineTo(cx - 26, cy + 33);
+            ctx.lineTo(cx - 26, cy + 20);
+            ctx.lineTo(cx - 7, cy + 20);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // 카드 4종의 우측 일러스트를 Canvas 2D 벡터로 직접 렌더링
+        function drawCardIcon(ctx, iconType, cx, cy) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            if (iconType === 'praise') {
+                // 후광
+                ctx.fillStyle = 'rgba(235, 216, 190, 0.7)';
+                ctx.beginPath(); ctx.arc(0, -10, 48, 0, Math.PI * 2); ctx.fill();
+                // 빛나는 아치 창문
+                ctx.fillStyle = '#FAF2E3';
+                ctx.strokeStyle = '#B68F5E';
+                ctx.lineWidth = 3.6;
+                ctx.beginPath();
+                ctx.moveTo(-26, 20);
+                ctx.lineTo(-26, -16);
+                ctx.arc(0, -16, 26, Math.PI, 0, false);
+                ctx.lineTo(26, 20);
+                ctx.closePath();
+                ctx.fill(); ctx.stroke();
+                ctx.strokeStyle = '#C8A575';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath(); ctx.moveTo(0, -40); ctx.lineTo(0, 18); ctx.moveTo(-23, -12); ctx.lineTo(23, -12); ctx.stroke();
+                // 두 손
+                ctx.fillStyle = '#F2DEC4';
+                ctx.strokeStyle = '#9B754B';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(-42, 4);
+                ctx.quadraticCurveTo(-48, 30, -8, 44);
+                ctx.quadraticCurveTo(-12, 26, -24, 16);
+                ctx.closePath(); ctx.fill(); ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(42, 4);
+                ctx.quadraticCurveTo(48, 30, 8, 44);
+                ctx.quadraticCurveTo(12, 26, 24, 16);
+                ctx.closePath(); ctx.fill(); ctx.stroke();
+                // 빛살
+                ctx.strokeStyle = '#D1AA73';
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(0, -56); ctx.lineTo(0, -48);
+                ctx.moveTo(-34, -42); ctx.lineTo(-28, -36);
+                ctx.moveTo(34, -42); ctx.lineTo(28, -36);
+                ctx.stroke();
+            } else if (iconType === 'church') {
+                // 잔디선
+                ctx.strokeStyle = '#94A184';
+                ctx.lineWidth = 3.6;
+                ctx.lineCap = 'round';
+                ctx.beginPath(); ctx.moveTo(-54, 42); ctx.lineTo(54, 42); ctx.stroke();
+                // 나무들
+                ctx.fillStyle = '#C4CEB4'; ctx.strokeStyle = '#768468'; ctx.lineWidth = 2.6;
+                ctx.beginPath(); ctx.arc(-40, 20, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#B6C3A4';
+                ctx.beginPath(); ctx.arc(42, 16, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(-40, 26); ctx.lineTo(-40, 42); ctx.moveTo(42, 24); ctx.lineTo(42, 42); ctx.stroke();
+                // 날개 건물
+                ctx.fillStyle = '#F2F0E8'; ctx.strokeStyle = '#768468'; ctx.lineWidth = 3;
+                ctx.fillRect(-34, 8, 68, 34); ctx.strokeRect(-34, 8, 68, 34);
+                // 본당
+                ctx.fillStyle = '#FAF8F2'; ctx.lineWidth = 3.2; ctx.lineJoin = 'round';
+                ctx.beginPath();
+                ctx.moveTo(-18, 42); ctx.lineTo(-18, -14); ctx.lineTo(0, -34); ctx.lineTo(18, -14); ctx.lineTo(18, 42);
+                ctx.closePath(); ctx.fill(); ctx.stroke();
+                // 지붕 & 십자가
+                ctx.beginPath(); ctx.moveTo(-26, -8); ctx.lineTo(0, -36); ctx.lineTo(26, -8); ctx.stroke();
+                ctx.strokeStyle = '#8C7B63'; ctx.lineWidth = 3.4;
+                ctx.beginPath(); ctx.moveTo(0, -58); ctx.lineTo(0, -36); ctx.moveTo(-10, -50); ctx.lineTo(10, -50); ctx.stroke();
+                // 문 & 원형창
+                ctx.fillStyle = '#DDD2C2'; ctx.strokeStyle = '#768468'; ctx.lineWidth = 2.6;
+                ctx.beginPath(); ctx.arc(0, 24, 9, Math.PI, 0); ctx.lineTo(9, 42); ctx.lineTo(-9, 42); ctx.closePath(); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#E3D7A3';
+                ctx.beginPath(); ctx.arc(0, -4, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            } else if (iconType === 'sick') {
+                // 새싹 줄기
+                ctx.strokeStyle = '#6E8275'; ctx.lineWidth = 3.4; ctx.lineCap = 'round';
+                ctx.beginPath(); ctx.moveTo(6, 12); ctx.quadraticCurveTo(6, -18, 22, -36); ctx.stroke();
+                // 잎사귀
+                const drawSproutLeaf = (x, y, ang, rx, ry, col) => {
+                    ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+                    ctx.fillStyle = col; ctx.strokeStyle = '#687D6D'; ctx.lineWidth = 2.6;
+                    ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                    ctx.restore();
+                };
+                drawSproutLeaf(-8, -28, 0.85, 18, 9, '#C1D1C2');
+                drawSproutLeaf(26, -32, -0.5, 18, 9, '#B2C6B5');
+                drawSproutLeaf(24, -8, -0.25, 15, 7, '#C1D1C2');
+                // 손
+                ctx.fillStyle = '#F2F5F7'; ctx.strokeStyle = '#6E7F89'; ctx.lineWidth = 3.2; ctx.lineJoin = 'round';
+                ctx.beginPath();
+                ctx.moveTo(-48, 26);
+                ctx.quadraticCurveTo(-24, 10, 6, 16);
+                ctx.quadraticCurveTo(22, 18, 38, 6);
+                ctx.quadraticCurveTo(46, 8, 36, 20);
+                ctx.quadraticCurveTo(18, 36, -12, 38);
+                ctx.lineTo(-48, 46);
+                ctx.closePath(); ctx.fill(); ctx.stroke();
+            } else if (iconType === 'family') {
+                // 집
+                ctx.fillStyle = '#FAF4EA'; ctx.strokeStyle = '#9B7E5C'; ctx.lineWidth = 3.4; ctx.lineJoin = 'round';
+                ctx.beginPath();
+                ctx.moveTo(-40, 42); ctx.lineTo(-40, -6); ctx.lineTo(0, -38); ctx.lineTo(40, -6); ctx.lineTo(40, 42);
+                ctx.closePath(); ctx.fill(); ctx.stroke();
+                ctx.strokeStyle = '#9B7E5C'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+                ctx.beginPath(); ctx.moveTo(-52, -2); ctx.lineTo(0, -46); ctx.lineTo(52, -2); ctx.stroke();
+                // 내부 배경
+                ctx.fillStyle = 'rgba(235, 216, 190, 0.72)';
+                ctx.fillRect(-25, 2, 50, 38);
+                // 가족 3명 실루엣
+                ctx.fillStyle = '#B59573'; ctx.beginPath(); ctx.arc(-11, 10, 8, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#C49A76'; ctx.strokeStyle = '#8C6D4D'; ctx.lineWidth = 2.2;
+                ctx.beginPath(); ctx.arc(-11, 40, 12, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#C8A985'; ctx.beginPath(); ctx.arc(12, 13, 7, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#B0BD9F'; ctx.strokeStyle = '#768468';
+                ctx.beginPath(); ctx.arc(12, 40, 11, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#D5B896'; ctx.beginPath(); ctx.arc(0, 23, 5.5, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#DFBE99'; ctx.strokeStyle = '#9B7E5C';
+                ctx.beginPath(); ctx.arc(0, 40, 8, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        async function exportCardAsPng() {
+            const btn = document.getElementById('btn-download-png');
+            const origText = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span>이미지 생성 중...</span>';
+
+            try {
+                // 웹폰트 로딩 대기
+                if (document.fonts && document.fonts.ready) {
+                    await document.fonts.ready;
+                }
+
+                const W = 1080;
+                const PAD_X = 76;
+                const CARD_W = W - PAD_X * 2;
+                const TEXT_AREA_W = CARD_W - 220; // 우측 아이콘 공간 확보
+
+                // 측정용 오프스크린 캔버스
+                const measureCanvas = document.createElement('canvas');
+                const mctx = measureCanvas.getContext('2d');
+
+                const cleanVerse = (state.verseText || '쉬지 말고 기도하라').replace(/^[“"]+|[”"]+$/g, '').trim();
+                mctx.font = 'bold 44px "Gowun Batang", serif';
+                const verseLines = wrapKoreanText(mctx, `“${cleanVerse}”`, CARD_W - 110);
+
+                const sections = [
+                    { title: '감사와 찬양', text: state.praise || '', bg: '#F3EAE0', icon: 'praise' },
+                    { title: '목양교회 기도', text: state.church || '', bg: '#E8ECE1', icon: 'church' },
+                    { title: '환우 중보기도', text: state.sickText || '', bg: '#DFE7EC', icon: 'sick' },
+                    { title: '성도 가정 중보기도', text: state.familyText || '', bg: '#F2E5D6', icon: 'family' },
+                ];
+
+                mctx.font = '400 28px "Noto Sans KR", sans-serif';
+                const cardMetrics = sections.map(sec => {
+                    const lines = wrapKoreanText(mctx, sec.text, TEXT_AREA_W);
+                    const contentH = Math.max(150, 36 + 44 + lines.length * 44 + 34);
+                    return { ...sec, lines, height: contentH };
+                });
+
+                const verseBoxH = Math.max(156, 62 + verseLines.length * 60 + 54);
+                const engH = state.showEnglish !== false ? 124 : 24;
+                const ann = (state.announcement || '').trim();
+                const footerMaxW = CARD_W - 80;
+                mctx.font = 'bold 31px "Noto Sans KR", sans-serif';
+                const footerLines = ann.length > 0
+                    ? wrapKoreanText(mctx, ann, footerMaxW)
+                    : [`목양교회  |  “예수의 흔적을 가지라 (갈6:17)”`];
+                const footerH = Math.max(76, footerLines.length * 42 + 34);
+
+                const totalContentH = 74 + 62 + 28 + 86 + 18 + 78 + 44 + verseBoxH + 46 +
+                    cardMetrics.reduce((acc, m) => acc + m.height + 28, 0) +
+                    52 + 48 + 24 + engH + footerH + 74;
+
+                const H = Math.max(1820, totalContentH);
+
+                // 실제 고화질 캔버스 생성
+                const canvas = document.createElement('canvas');
+                canvas.width = W;
+                canvas.height = H;
+                const ctx = canvas.getContext('2d');
+
+                // 배경 한지 크림 그라데이션
+                const bgGrad = ctx.createRadialGradient(W * 0.25, H * 0.08, 40, W * 0.5, H * 0.5, H * 0.85);
+                bgGrad.addColorStop(0, '#FCFBF6');
+                bgGrad.addColorStop(0.55, '#F6F3EB');
+                bgGrad.addColorStop(1, '#EFEBE0');
+                ctx.fillStyle = bgGrad;
+                ctx.fillRect(0, 0, W, H);
+
+                // 아주 은은한 외곽 테두리
+                ctx.strokeStyle = 'rgba(205, 198, 180, 0.55)';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(20, 20, W - 40, H - 40);
+
+                // 남는 세로 여백을 중앙으로 자연스럽게 분배
+                let y = Math.round((H - totalContentH) / 2) + 74;
+
+                // 1. 날짜 배지
+                const dateLabel = formatKoreanDateBadge(state.date);
+                ctx.font = 'bold 31px "Noto Sans KR", sans-serif';
+                const badgeW = Math.max(320, ctx.measureText(dateLabel).width + 92);
+                const badgeH = 62;
+                drawRoundRectPath(ctx, (W - badgeW) / 2, y, badgeW, badgeH, 31);
+                ctx.fillStyle = '#E6D096';
+                ctx.fill();
+                ctx.fillStyle = '#1E1A13';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(dateLabel, W / 2, y + badgeH / 2 + 1);
+                y += badgeH + 34;
+
+                // 2. 상단 십자가 & 올리브 가지
+                drawTopOrnament(ctx, W / 2, y);
+                y += 108;
+
+                // 3. 메인 타이틀: The Prayer for 목양교회
+                ctx.textBaseline = 'alphabetic';
+                ctx.textAlign = 'center';
+                ctx.font = '600 66px "Cormorant Garamond", "Gowun Batang", serif';
+                const part1 = 'The Prayer for ';
+                const p1W = ctx.measureText(part1).width;
+                ctx.font = 'bold 58px "Noto Sans KR", sans-serif';
+                const part2 = '목양교회';
+                const p2W = ctx.measureText(part2).width;
+                const titleStartX = (W - (p1W + p2W)) / 2;
+
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#141311';
+                ctx.font = '600 66px "Cormorant Garamond", "Gowun Batang", serif';
+                ctx.fillText(part1, titleStartX, y + 48);
+                ctx.font = 'bold 58px "Noto Sans KR", sans-serif';
+                ctx.fillText(part2, titleStartX + p1W, y + 46);
+                y += 96;
+
+                // 4. 성경 구절 액자 박스
+                drawRoundRectPath(ctx, PAD_X, y, CARD_W, verseBoxH, 10);
+                ctx.fillStyle = 'rgba(233, 236, 226, 0.72)';
+                ctx.fill();
+                ctx.strokeStyle = '#C2CCB9';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                // 이중 내부선
+                ctx.strokeStyle = 'rgba(194, 204, 185, 0.75)';
+                ctx.lineWidth = 1.8;
+                ctx.strokeRect(PAD_X + 10, y + 10, CARD_W - 20, verseBoxH - 20);
+
+                // 네 모서리 장식
+                [[PAD_X, y], [PAD_X + CARD_W, y], [PAD_X, y + verseBoxH], [PAD_X + CARD_W, y + verseBoxH]].forEach(([cx, cy]) => {
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 14, 0, Math.PI * 2);
+                    ctx.fillStyle = '#F6F3EB';
+                    ctx.fill();
+                    ctx.strokeStyle = '#C2CCB9';
+                    ctx.lineWidth = 2.6;
+                    ctx.stroke();
+                });
+
+                // 구절 텍스트
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#1D1B17';
+                ctx.font = 'bold 44px "Gowun Batang", serif';
+                let vy = y + 72;
+                verseLines.forEach(line => {
+                    ctx.fillText(line, W / 2, vy);
+                    vy += 60;
+                });
+                ctx.font = '500 28px "Noto Sans KR", sans-serif';
+                ctx.fillStyle = '#3C3A34';
+                ctx.fillText(state.verseRef ? `— ${state.verseRef.replace(/^[—\-–\s]+/, '')}` : '', W / 2, vy + 4);
+                y += verseBoxH + 46;
+
+                // 5. 4개 기도 카드 렌더링
+                cardMetrics.forEach(sec => {
+                    drawRoundRectPath(ctx, PAD_X, y, CARD_W, sec.height, 28);
+                    ctx.fillStyle = sec.bg;
+                    ctx.fill();
+
+                    // 제목
+                    ctx.textAlign = 'left';
+                    ctx.fillStyle = '#1A1917';
+                    ctx.font = 'bold 33px "Noto Sans KR", sans-serif';
+                    ctx.fillText(sec.title, PAD_X + 40, y + 60);
+
+                    // 본문
+                    ctx.fillStyle = '#282623';
+                    ctx.font = '400 28px "Noto Sans KR", sans-serif';
+                    let ty = y + 106;
+                    sec.lines.forEach(line => {
+                        ctx.fillText(line, PAD_X + 40, ty);
+                        ty += 44;
+                    });
+
+                    // 우측 일러스트
+                    drawCardIcon(ctx, sec.icon, PAD_X + CARD_W - 98, y + sec.height / 2 + 4);
+                    y += sec.height + 28;
+                });
+
+                // 6. 아멘 마무리 문구
+                y += 34;
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#141311';
+                ctx.font = 'bold 38px "Noto Sans KR", sans-serif';
+                ctx.fillText('예수 그리스도의 이름으로 기도드립니다. 아멘.', W / 2, y + 26);
+                y += 74;
+
+                // 7. 영문 은혜 문구 (옵션)
+                if (state.showEnglish !== false) {
+                    ctx.fillStyle = '#2F2D27';
+                    ctx.font = '500 32px "Cormorant Garamond", Georgia, serif';
+                    ctx.fillText('Kept by Grace.', W / 2, y + 14);
+                    ctx.fillText('Forgiven in Love.', W / 2, y + 50);
+                    ctx.fillText('Resting in Him.', W / 2, y + 86);
+                    y += 126;
+                } else {
+                    y += 22;
+                }
+
+                // 8. 맨 아래줄: 표어 vs 특별 광고 (규칙 엄수)
+                const mottoTheme = getActiveMottoTheme(state);
+                drawRoundRectPath(ctx, PAD_X, y, CARD_W, footerH, footerH / 2);
+                ctx.fillStyle = ann.length > 0 ? '#C87562' : mottoTheme.bg;
+                ctx.fill();
+
+                ctx.textBaseline = 'middle';
+                if (ann.length > 0) {
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.font = 'bold 31px "Noto Sans KR", sans-serif';
+                    let fy = y + footerH / 2 - ((footerLines.length - 1) * 42) / 2;
+                    footerLines.forEach(line => {
+                        ctx.fillText(line, W / 2, fy + 1);
+                        fy += 42;
+                    });
+                } else {
+                    const t1 = '목양교회';
+                    const sep = '   |   ';
+                    const t2 = '“예수의 흔적을 가지라 (갈6:17)”';
+                    ctx.font = 'bold 31px "Noto Sans KR", sans-serif';
+                    const w1 = ctx.measureText(t1).width;
+                    const ws = ctx.measureText(sep).width;
+                    ctx.font = '400 31px "Gowun Batang", serif';
+                    const w2 = ctx.measureText(t2).width;
+
+                    let tx = (W - (w1 + ws + w2)) / 2;
+                    ctx.textAlign = 'left';
+                    ctx.font = 'bold 31px "Noto Sans KR", sans-serif';
+                    ctx.fillStyle = mottoTheme.text;
+                    ctx.fillText(t1, tx, y + footerH / 2 + 1);
+                    tx += w1;
+                    ctx.fillStyle = mottoTheme.divider;
+                    ctx.fillText(sep, tx, y + footerH / 2 + 1);
+                    tx += ws;
+                    ctx.font = '400 31px "Gowun Batang", serif';
+                    ctx.fillStyle = mottoTheme.text;
+                    ctx.fillText(t2, tx, y + footerH / 2 + 1);
+                }
+
+                // PNG 데이터 추출 및 다운로드 + 모달 미리보기 지원
+                const dataUrl = canvas.toDataURL('image/png');
+                const safeDate = (state.date || getTodayIsoString()).replace(/[^0-9-]/g, '');
+                const fileName = `목양교회_오늘의기도_${safeDate}.png`;
+
+                const imgModal = document.getElementById('image-modal');
+                const previewImg = document.getElementById('exported-img-preview');
+                const downloadLink = document.getElementById('btn-modal-download-link');
+                previewImg.src = dataUrl;
+                downloadLink.href = dataUrl;
+                downloadLink.download = fileName;
+
+                // 자동 다운로드 시도
+                const a = document.createElement('a');
+                a.href = dataUrl;
+                a.download = fileName;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+
+                imgModal.classList.remove('hidden');
+                imgModal.classList.add('flex');
+                showToast('고화질 기도 카드(PNG)가 생성되었습니다!');
+            } catch (err) {
+                showToast('이미지 생성 중 오류가 발생했습니다.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = origText;
+            }
+        }
+
+        // ============================================================
+        // 8. 기록함 (History) 기능
+        // ============================================================
+        function updateHistoryBadge() {
+            document.getElementById('history-count-badge').textContent = String(historyRecords.length);
+        }
+
+        function saveCurrentToHistory() {
+            const record = {
+                id: genId('hist'),
+                savedAt: new Date().toLocaleString('ko-KR'),
+                snapshot: JSON.parse(JSON.stringify(state)),
+            };
+            // 같은 날짜 기록이 있으면 최신으로 교체
+            const existingIdx = historyRecords.findIndex(r => r.snapshot.date === state.date);
+            if (existingIdx >= 0) {
+                historyRecords.splice(existingIdx, 1);
+            }
+            historyRecords.unshift(record);
+            if (historyRecords.length > 40) historyRecords.pop();
+            saveHistory();
+            saveState();
+            updateHistoryBadge();
+            showToast(`${formatKoreanDateBadge(state.date)} 기도가 기록함에 저장되었습니다.`);
+        }
+
+        function renderHistoryList() {
+            const container = document.getElementById('history-list');
+            container.innerHTML = '';
+
+            if (historyRecords.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'text-center py-10 text-sm text-[#867E71]';
+                empty.innerHTML = '아직 저장된 기도 기록이 없습니다.<br><span class="text-xs">우측 상단 [저장] 버튼으로 오늘의 기도를 보관해 보세요.</span>';
+                container.appendChild(empty);
+                return;
+            }
+
+            historyRecords.forEach(rec => {
+                const snap = rec.snapshot;
+                const card = document.createElement('div');
+                card.className = 'rounded-xl border border-[#E3DDD0] bg-[#FAF8F2] p-3.5 space-y-2 hover:border-[#C2CCB9] transition';
+
+                const top = document.createElement('div');
+                top.className = 'flex items-center justify-between gap-2';
+                const left = document.createElement('div');
+                const dateBadge = document.createElement('span');
+                dateBadge.className = 'inline-block px-2.5 py-0.5 rounded-full bg-[#E6D096] text-[11px] font-bold text-[#221D13] mr-2';
+                dateBadge.textContent = formatKoreanDateBadge(snap.date);
+                const refSpan = document.createElement('span');
+                refSpan.className = 'text-xs text-[#5E6856] font-semibold';
+                refSpan.textContent = snap.verseRef || '';
+                left.appendChild(dateBadge);
+                left.appendChild(refSpan);
+                const snapTheme = getActiveMottoTheme(snap);
+                const annTag = snap.announcement?.trim()
+                    ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-[#F9E4DF] text-[#A9503D] font-semibold">광고</span>'
+                    : `<span class="text-[10px] px-2 py-0.5 rounded-full font-semibold" style="background-color:${snapTheme.badgeBg};color:${snapTheme.softText};">표어 · ${snapTheme.name}</span>`;
+                const rightWrap = document.createElement('div');
+                rightWrap.innerHTML = annTag;
+                top.appendChild(left);
+                top.appendChild(rightWrap);
+
+                const previewLine = document.createElement('p');
+                previewLine.className = 'text-xs text-[#3C3830] font-serif truncate';
+                previewLine.textContent = `“${(snap.verseText || '').replace(/^[“"]+|[”"]+$/g, '')}”`;
+
+                const actions = document.createElement('div');
+                actions.className = 'flex items-center justify-between pt-1 border-t border-[#ECE7DC]';
+                const savedTime = document.createElement('span');
+                savedTime.className = 'text-[10px] text-[#8E8779]';
+                savedTime.textContent = `저장: ${rec.savedAt}`;
+
+                const btnGroup = document.createElement('div');
+                btnGroup.className = 'flex items-center gap-1.5';
+                const loadBtn = document.createElement('button');
+                loadBtn.type = 'button';
+                loadBtn.className = 'px-2.5 py-1 rounded-lg bg-[#586650] hover:bg-[#495642] text-white text-[11px] font-semibold transition';
+                loadBtn.textContent = '불러오기';
+                loadBtn.addEventListener('click', () => {
+                    state = JSON.parse(JSON.stringify(snap));
+                    saveState();
+                    syncFormInputsFromState();
+                    closeHistoryModal();
+                    showToast(`${formatKoreanDateBadge(snap.date)} 기도문을 불러왔습니다.`);
+                });
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'px-2 py-1 rounded-lg text-[#8D8476] hover:text-[#C87562] hover:bg-[#F5E7E3] text-[11px] transition';
+                delBtn.textContent = '삭제';
+                delBtn.addEventListener('click', () => {
+                    historyRecords = historyRecords.filter(r => r.id !== rec.id);
+                    saveHistory();
+                    renderHistoryList();
+                    updateHistoryBadge();
+                });
+
+                btnGroup.appendChild(loadBtn);
+                btnGroup.appendChild(delBtn);
+                actions.appendChild(savedTime);
+                actions.appendChild(btnGroup);
+
+                card.appendChild(top);
+                card.appendChild(previewLine);
+                card.appendChild(actions);
+                container.appendChild(card);
+            });
+        }
+
+        function openHistoryModal() {
+            renderHistoryList();
+            const m = document.getElementById('history-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeHistoryModal() {
+            const m = document.getElementById('history-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        // ============================================================
+        // 9. 모바일 탭 전환 & 이벤트 리스너 바인딩
+        // ============================================================
+        function bindEvents() {
+            // 모바일 탭 전환
+            const tabEdit = document.getElementById('tab-edit');
+            const tabPreview = document.getElementById('tab-preview');
+            const editorPanel = document.getElementById('editor-panel');
+            const previewPanel = document.getElementById('preview-panel');
+
+            const setMobileTab = (mode) => {
+                if (mode === 'edit') {
+                    tabEdit.className = 'py-2 rounded-lg text-sm font-semibold transition bg-white text-[#2F372A] shadow-sm';
+                    tabPreview.className = 'py-2 rounded-lg text-sm font-medium transition text-[#6C665A]';
+                    editorPanel.classList.remove('hidden');
+                    previewPanel.classList.add('hidden');
+                    previewPanel.classList.remove('flex');
+                } else {
+                    tabPreview.className = 'py-2 rounded-lg text-sm font-semibold transition bg-white text-[#2F372A] shadow-sm';
+                    tabEdit.className = 'py-2 rounded-lg text-sm font-medium transition text-[#6C665A]';
+                    editorPanel.classList.add('hidden');
+                    previewPanel.classList.remove('hidden');
+                    previewPanel.classList.add('flex');
+                    renderPreviewCard();
+                }
+            };
+
+            tabEdit.addEventListener('click', () => setMobileTab('edit'));
+            tabPreview.addEventListener('click', () => setMobileTab('preview'));
+
+            // 화면 리사이즈 시 데스크톱에서는 양쪽 모두 표시 보장
+            window.addEventListener('resize', () => {
+                if (window.innerWidth >= 1024) {
+                    editorPanel.classList.remove('hidden');
+            // 날짜 변경 시 해당 주차의 표어 색상이 자동 적용되도록 수동 미리보기 초기화
+            document.getElementById('input-date').addEventListener('input', (e) => {
+                state.date = e.target.value;
+                state.mottoThemeOverride = null;
+                saveState();
+                renderPreviewCard();
+            });
+
+            // 주별 표어 자동 모드로 복귀
+            document.getElementById('btn-motto-auto').addEventListener('click', () => {
+                state.mottoThemeOverride = null;
+                saveState();
+                renderPreviewCard();
+                const info = getActiveMottoTheme(state);
+                showToast(`${info.weekNum}주차 기본 색상(${info.name})으로 자동 설정했습니다.`);
+            });
+
+            bindInput('input-theme', 'theme');
+            bindInput('input-verse-text', 'verseText');
+            bindInput('input-verse-ref', 'verseRef');
+            bindInput('input-praise', 'praise');
+            bindInput('input-church', 'church');
+            bindInput('input-sick', 'sickText');
+            bindInput('input-family', 'familyText');
+            bindInput('input-announcement', 'announcement');
+
+            document.getElementById('chk-show-english').addEventListener('change', (e) => {
+                state.showEnglish = e.target.checked;
+                saveState();
+                renderPreviewCard();
+            });
+
+            // 주제 칩 클릭
+            document.querySelectorAll('.theme-chip').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    const val = chip.dataset.theme;
+                    document.getElementById('input-theme').value = val;
+                    state.theme = val;
+                    saveState();
+                    showToast(`기도 주제 선택: ${val}`);
+                });
+            });
+
+            // 메모 비우기
+            document.getElementById('btn-clear-note').addEventListener('click', () => {
+                document.getElementById('input-quick-note').value = '';
+            });
+
+            // 개별 필드 비우기 버튼 (자동작성 준비)
+            document.querySelectorAll('[data-clear-field]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const field = btn.dataset.clearField;
+                    if (field === 'praise') { state.praise = ''; document.getElementById('input-praise').value = ''; }
+                    if (field === 'church') { state.church = ''; document.getElementById('input-church').value = ''; }
+                    if (field === 'sick') { state.sickText = ''; document.getElementById('input-sick').value = ''; }
+                    if (field === 'family') { state.familyText = ''; document.getElementById('input-family').value = ''; }
+                    saveState();
+                    renderPreviewCard();
+                    showToast('비워 두셨습니다. AI 작성을 누르면 자동으로 채워집니다.');
+                });
+            });
+
+            // 특별 광고 예시 넣기 / 표어로 복귀
+            document.getElementById('btn-sample-announcement').addEventListener('click', () => {
+                const sample = '이번주 금요 기도회는 송구영신예배(목)로 대체합니다.';
+                document.getElementById('input-announcement').value = sample;
+                state.announcement = sample;
+                saveState();
+                renderPreviewCard();
+                showToast('특별 광고 모드로 전환되었습니다. 표어는 자동으로 제외됩니다.');
+            });
+
+            document.getElementById('btn-clear-announcement').addEventListener('click', () => {
+                document.getElementById('input-announcement').value = '';
+                state.announcement = '';
+                saveState();
+                renderPreviewCard();
+                showToast('기본 표어(“예수의 흔적을 가지라 (갈6:17)”)로 복귀했습니다.');
+            });
+
+            // 환우 중보 추가
+            const addSick = () => {
+                const nameEl = document.getElementById('sick-new-name');
+                const detailEl = document.getElementById('sick-new-detail');
+                const name = nameEl.value.trim();
+                const detail = detailEl.value.trim();
+                if (!name) {
+                    showToast('환우 성도님의 성함을 입력해 주세요.', 'warn');
+                    nameEl.focus();
+                    return;
+                }
+                state.sickList.push({ id: genId('s'), name, detail, active: true });
+                nameEl.value = '';
+                detailEl.value = '';
+                state.sickText = composeSickParagraph(state.sickList);
+                saveState();
+                syncFormInputsFromState();
+                showToast(`${name}님이 환우 중보기도에 추가되었습니다.`);
+            };
+            document.getElementById('btn-add-sick').addEventListener('click', addSick);
+            document.getElementById('sick-new-detail').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') { e.preventDefault(); addSick(); }
+            });
+            document.getElementById('btn-sync-sick-text').addEventListener('click', () => {
+                state.sickText = composeSickParagraph(state.sickList);
+                saveState();
+                syncFormInputsFromState();
+                showToast('체크된 환우 명단으로 기도문 문장을 조합했습니다.');
+            });
+
+            // 가정 중보 추가
+            const addFamily = () => {
+                const nameEl = document.getElementById('family-new-name');
+                const detailEl = document.getElementById('family-new-detail');
+                const name = nameEl.value.trim();
+                const detail = detailEl.value.trim();
+                if (!name) {
+                    showToast('가정 또는 성도님 성함을 입력해 주세요.', 'warn');
+                    nameEl.focus();
+                    return;
+                }
+                state.familyList.push({ id: genId('f'), name, detail, active: true });
+                nameEl.value = '';
+                detailEl.value = '';
+                state.familyText = composeFamilyParagraph(state.familyList);
+                saveState();
+                syncFormInputsFromState();
+                showToast(`${name} 기도제목이 추가되었습니다.`);
+            };
+            document.getElementById('btn-add-family').addEventListener('click', addFamily);
+            document.getElementById('family-new-detail').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') { e.preventDefault(); addFamily(); }
+            });
+            document.getElementById('btn-sync-family-text').addEventListener('click', () => {
+                state.familyText = composeFamilyParagraph(state.familyList);
+                saveState();
+                syncFormInputsFromState();
+                showToast('체크된 가정 명단으로 기도문 문장을 조합했습니다.');
+            });
+
+            // AI 생성 / 구절 변경 버튼
+            document.getElementById('btn-generate-all').addEventListener('click', generateDailyPrayerWithAI);
+            document.getElementById('btn-generate-verse').addEventListener('click', refreshVerseOnlyWithAI);
+
+            // 공유 및 내보내기
+            document.getElementById('btn-copy-text').addEventListener('click', () => copyTextToClipboard(buildShareText()));
+            document.getElementById('btn-download-png').addEventListener('click', exportCardAsPng);
+            document.getElementById('btn-print-card').addEventListener('click', () => window.print());
+
+            // 기록함 & 저장
+            document.getElementById('btn-save-today').addEventListener('click', saveCurrentToHistory);
+            document.getElementById('btn-open-history').addEventListener('click', openHistoryModal);
+            document.getElementById('btn-close-history').addEventListener('click', closeHistoryModal);
+            document.getElementById('history-modal').addEventListener('click', (e) => {
+                if (e.target.id === 'history-modal') closeHistoryModal();
+            });
+
+            // 이미지 모달 닫기
+            document.getElementById('btn-close-image-modal').addEventListener('click', () => {
+                const m = document.getElementById('image-modal');
+                m.classList.add('hidden');
+                m.classList.remove('flex');
+            });
+            document.getElementById('image-modal').addEventListener('click', (e) => {
+                if (e.target.id === 'image-modal') {
+                    e.currentTarget.classList.add('hidden');
+                    e.currentTarget.classList.remove('flex');
+                }
+            });
+
+            // 기본 예시 내용 복원 (커스텀 확인 모달)
+            document.getElementById('btn-reset-default').addEventListener('click', () => {
+                openConfirmModal('현재 작성 중인 내용을 목양교회 기본 예시 기도문과 명단으로 복원할까요?', () => {
+                    state = createDefaultState();
+                    saveState();
+                    syncFormInputsFromState();
+                    showToast('기본 예시 내용으로 복원되었습니다.');
+                });
+            });
+
+            document.getElementById('btn-confirm-cancel').addEventListener('click', closeConfirmModal);
+            document.getElementById('btn-confirm-ok').addEventListener('click', () => {
+                const cb = confirmCallback;
+                closeConfirmModal();
+                if (typeof cb === 'function') cb();
+            });
+        }
+
+        // 앱 초기화
+        document.addEventListener('DOMContentLoaded', () => {
+            syncFormInputsFromState();
+            bindEvents();
+        });
+    </script>
+</body>
+</html>
